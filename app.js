@@ -1,8 +1,7 @@
-
 'use strict';
 
 /* =========================================================
-   SCHOOL OS 2.5
+   SCHOOL OS 2.5.1
    APPLICATION CORE
    LocalStorage • Schedule • Tutors • Grades • Homework
    Calendar • Statistics • Goals • Profile • Backup
@@ -10,9 +9,7 @@
    ========================================================= */
 
 (() => {
-  /* =======================================================
-     01. CONFIGURATION
-     ======================================================= */
+  /* 01. CONFIGURATION */
 
   const STORAGE_KEY = 'school_os_23_data';
   const DATA_VERSION = 3;
@@ -45,26 +42,11 @@
   ];
 
   const DEFAULT_SCHEDULE = [
-    [
-      'Английский язык', 'Кембридж', 'Геометрия',
-      'Основы дизайна', 'Русский язык', 'Литература', 'История'
-    ],
-    [
-      'Алгебра', 'Химия', 'Биология', 'География',
-      'Физика', 'Теория вероятности', 'Обществознание'
-    ],
-    [
-      'Алгебра', 'Английский язык', 'Русский язык',
-      'Литература', 'Информатика', 'ОБЗР', 'История'
-    ],
-    [
-      'Биология', 'Геометрия', 'География', 'История',
-      'Химия', 'Кембридж', 'Физкультура'
-    ],
-    [
-      'Физкультура', 'Русский язык', 'Физика', 'Алгебра',
-      'Английский язык', 'Музыка', 'Технология ИКТ'
-    ]
+    ['Английский язык', 'Кембридж', 'Геометрия', 'Основы дизайна', 'Русский язык', 'Литература', 'История'],
+    ['Алгебра', 'Химия', 'Биология', 'География', 'Физика', 'Теория вероятности', 'Обществознание'],
+    ['Алгебра', 'Английский язык', 'Русский язык', 'Литература', 'Информатика', 'ОБЗР', 'История'],
+    ['Биология', 'Геометрия', 'География', 'История', 'Химия', 'Кембридж', 'Физкультура'],
+    ['Физкультура', 'Русский язык', 'Физика', 'Алгебра', 'Английский язык', 'Музыка', 'Технология ИКТ']
   ];
 
   const DEFAULT_GRADE_TYPES = [
@@ -74,20 +56,8 @@
   ];
 
   const ACHIEVEMENTS = [
-    {
-      id: 'first-grade',
-      title: 'Первый шаг',
-      description: 'Добавь свою первую оценку.',
-      icon: '🎓',
-      condition: d => d.grades.length >= 1
-    },
-    {
-      id: 'seven-days',
-      title: 'Стабильность',
-      description: 'Учись семь дней подряд.',
-      icon: '🔥',
-      condition: d => getStudyStreak(d) >= 7
-    },
+    { id: 'first-grade', title: 'Первый шаг', description: 'Добавь свою первую оценку.', icon: '🎓', condition: d => d.grades.length >= 1 },
+    { id: 'seven-days', title: 'Стабильность', description: 'Учись семь дней подряд.', icon: '🔥', condition: d => getStudyStreak(d) >= 7 },
     {
       id: 'average-45',
       title: 'Отличный результат',
@@ -98,20 +68,8 @@
         return avg !== null && avg >= 4.5;
       }
     },
-    {
-      id: 'ten-homework',
-      title: 'Книголюб',
-      description: 'Выполни десять домашних заданий.',
-      icon: '📚',
-      condition: d => d.homework.filter(h => h.completed).length >= 10
-    },
-    {
-      id: 'five-perfect',
-      title: 'Безупречный',
-      description: 'Получи пять пятёрок подряд.',
-      icon: '👑',
-      condition: d => getFiveStreak(d) >= 5
-    }
+    { id: 'ten-homework', title: 'Книголюб', description: 'Выполни десять домашних заданий.', icon: '📚', condition: d => d.homework.filter(h => h.completed).length >= 10 },
+    { id: 'five-perfect', title: 'Безупречный', description: 'Получи пять пятёрок подряд.', icon: '👑', condition: d => getFiveStreak(d) >= 5 }
   ];
 
   const HOME_WIDGETS = [
@@ -123,48 +81,29 @@
     { id: 'events', setting: 'homeEvents', selector: '#home-events-widget' }
   ];
 
-  /* =======================================================
-     02. HELPERS
-     ======================================================= */
+  /* 02. HELPERS */
 
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-  const $$ = (selector, root = document) =>
-    [...root.querySelectorAll(selector)];
-
-  const uid = () =>
-    'id_' + Date.now().toString(36) +
-    Math.random().toString(36).slice(2, 9);
+  const uid = () => 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
 
   const escapeHTML = value =>
     String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;'
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
     })[char]);
 
-  const formatNumber = number =>
-    Number(number).toFixed(2).replace('.', ',');
-
+  const formatNumber = number => Number(number).toFixed(2).replace('.', ',');
   const todayISO = () => toISO(new Date());
 
   function toISO(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
   function parseDate(value) {
     if (!value) return new Date();
-
     const [year, month, day] = String(value).split('-').map(Number);
-
     if (!year || !month || !day) return new Date();
-
     return new Date(year, month - 1, day);
   }
 
@@ -176,17 +115,13 @@
 
   function startOfWeek(date) {
     const result = new Date(date);
-    const day = (result.getDay() + 6) % 7;
-    result.setDate(result.getDate() - day);
+    result.setDate(result.getDate() - (result.getDay() + 6) % 7);
     result.setHours(0, 0, 0, 0);
     return result;
   }
 
   function formatDate(date, includeYear = false) {
-    const day = date.getDate();
-    const month = MONTHS_GENITIVE[date.getMonth()];
-    const year = includeYear ? ` ${date.getFullYear()}` : '';
-    return `${day} ${month}${year}`;
+    return `${date.getDate()} ${MONTHS_GENITIVE[date.getMonth()]}${includeYear ? ` ${date.getFullYear()}` : ''}`;
   }
 
   function getDayIndex(date) {
@@ -195,8 +130,7 @@
 
   function average(numbers) {
     if (!numbers.length) return null;
-    return numbers.reduce((sum, number) => sum + number, 0) /
-      numbers.length;
+    return numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
   }
 
   function gradeFromAverage(value) {
@@ -223,7 +157,6 @@
 
   function debounce(callback, delay = 200) {
     let timeout;
-
     return (...args) => {
       clearTimeout(timeout);
       timeout = setTimeout(() => callback(...args), delay);
@@ -233,7 +166,6 @@
   function pluralize(number, one, few, many) {
     const n = Math.abs(number) % 100;
     const last = n % 10;
-
     if (n > 10 && n < 20) return many;
     if (last > 1 && last < 5) return few;
     if (last === 1) return one;
@@ -243,15 +175,9 @@
   function normalizeLesson(lesson, index = 0) {
     if (typeof lesson === 'string') {
       return {
-        id: uid(),
-        subject: lesson,
-        type: 'school',
-        tutorName: '',
-        tutorDescription: '',
-        lessonNumber: index + 1,
-        room: '',
-        startTime: '',
-        endTime: ''
+        id: uid(), subject: lesson, type: 'school',
+        tutorName: '', tutorDescription: '',
+        lessonNumber: index + 1, room: '', startTime: '', endTime: ''
       };
     }
 
@@ -284,38 +210,30 @@
     if (element) element.classList.toggle('hidden', !visible);
   }
 
-  /* =======================================================
-     03. DEFAULT DATA
-     ======================================================= */
+  /* 03. DEFAULT DATA */
 
   function createDefaultSchedule() {
-    return DEFAULT_SCHEDULE.map(day =>
-      day.map((subject, index) => normalizeLesson(subject, index))
-    );
+    return DEFAULT_SCHEDULE.map(day => day.map((subject, index) => normalizeLesson(subject, index)));
   }
 
   function createDefaultData() {
     return {
       version: DATA_VERSION,
       profile: null,
-
       settings: {
         theme: 'dark',
         animations: true,
         gradeDisplay: 'linear',
-
         homeSchedule: true,
         homeHomework: true,
         homeAverage: true,
         homeGoals: true,
         homeStatistics: true,
         homeEvents: true,
-
         weeklyPush: false,
         weeklyPushDay: 'sunday',
         weeklyPushTime: '18:00'
       },
-
       schedule: createDefaultSchedule(),
       grades: [],
       homework: [],
@@ -323,7 +241,6 @@
       goals: [],
       subjectGoals: {},
       scheduleOverrides: {},
-
       achievements: {},
       welcomeCompleted: false
     };
@@ -331,64 +248,42 @@
 
   function normalizeData(source) {
     const defaults = createDefaultData();
-
     if (!source || typeof source !== 'object') return defaults;
 
-    const schedule = Array.isArray(source.schedule)
-      ? source.schedule
-      : defaults.schedule;
+    const schedule = Array.isArray(source.schedule) ? source.schedule : defaults.schedule;
+    const settings = { ...defaults.settings, ...(source.settings || {}) };
 
-    const settings = {
-      ...defaults.settings,
-      ...(source.settings || {})
-    };
-
-    if (!['dark', 'light', 'system'].includes(settings.theme)) {
-      settings.theme = 'dark';
-    }
-
-    if (!['linear', 'gauge'].includes(settings.gradeDisplay)) {
-      settings.gradeDisplay = 'linear';
-    }
+    if (!['dark', 'light', 'system'].includes(settings.theme)) settings.theme = 'dark';
+    if (!['linear', 'gauge'].includes(settings.gradeDisplay)) settings.gradeDisplay = 'linear';
 
     return {
       ...defaults,
       ...source,
-
       version: DATA_VERSION,
-
       settings,
-
       schedule: Array.from({ length: 5 }, (_, dayIndex) => {
         const day = schedule[dayIndex];
-        if (!Array.isArray(day)) return [];
-        return day.map((lesson, index) => normalizeLesson(lesson, index));
+        return Array.isArray(day) ? day.map((lesson, index) => normalizeLesson(lesson, index)) : [];
       }),
-
       grades: Array.isArray(source.grades) ? source.grades : [],
       homework: Array.isArray(source.homework) ? source.homework : [],
       events: Array.isArray(source.events) ? source.events : [],
       goals: Array.isArray(source.goals) ? source.goals : [],
-
-      subjectGoals: source.subjectGoals || {},
-      scheduleOverrides: source.scheduleOverrides || {},
-      achievements: source.achievements || {},
-
+      subjectGoals: source.subjectGoals && typeof source.subjectGoals === 'object' ? source.subjectGoals : {},
+      scheduleOverrides: source.scheduleOverrides && typeof source.scheduleOverrides === 'object' ? source.scheduleOverrides : {},
+      achievements: source.achievements && typeof source.achievements === 'object' ? source.achievements : {},
       welcomeCompleted: Boolean(source.welcomeCompleted)
     };
   }
 
-  /* =======================================================
-     04. STORAGE
-     ======================================================= */
+  /* 04. STORAGE */
 
   let data = loadData();
 
   function loadData() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createDefaultData();
-      return normalizeData(JSON.parse(raw));
+      return raw ? normalizeData(JSON.parse(raw)) : createDefaultData();
     } catch (error) {
       console.error('School OS: ошибка загрузки данных', error);
       return createDefaultData();
@@ -401,10 +296,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (error) {
       console.error('School OS: ошибка сохранения', error);
-      showToast(
-        'Не удалось сохранить данные. Проверь свободное место.',
-        'error'
-      );
+      showToast('Не удалось сохранить данные. Проверь свободное место.', 'error');
     }
   }, 100);
 
@@ -423,31 +315,22 @@
     saveData();
   }
 
-  /* =======================================================
-     05. APPLICATION STATE
-     ======================================================= */
+  /* 05. APPLICATION STATE */
 
   let selectedDate = new Date();
   let weekStart = startOfWeek(selectedDate);
-
   let calendarDate = new Date();
   let calendarSelectedDate = todayISO();
-
   let activeSubject = null;
   let activeLessonDate = todayISO();
-
   let homeworkFilter = 'all';
-
   let editingGradeId = null;
   let editingHomeworkId = null;
   let editingEventId = null;
   let editingGoalId = null;
-
   let currentPage = 'home';
 
-  /* =======================================================
-     06. TOASTS
-     ======================================================= */
+  /* 06. TOASTS */
 
   function showToast(message, type = 'success') {
     const container = $('#toast-container');
@@ -465,37 +348,29 @@
     }, 2600);
   }
 
-  /* =======================================================
-     07. THEME AND ANIMATIONS
-     ======================================================= */
+  /* 07. THEME AND ANIMATIONS */
 
   function applyTheme() {
     const preference = data.settings.theme || 'dark';
     let theme = preference;
 
     if (preference === 'system') {
-      theme = window.matchMedia('(prefers-color-scheme: light)').matches
-        ? 'light'
-        : 'dark';
+      theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
 
     document.documentElement.dataset.theme = theme;
 
     const themeSelect = $('#theme-select');
     const settingsTheme = $('#settings-theme');
-
     if (themeSelect) themeSelect.value = preference;
     if (settingsTheme) settingsTheme.value = preference;
 
-    const themeColor = theme === 'light' ? '#f5f6fa' : '#0c0d13';
     const metaTheme = $('meta[name="theme-color"]');
-
-    if (metaTheme) metaTheme.content = themeColor;
+    if (metaTheme) metaTheme.content = theme === 'light' ? '#f5f6fa' : '#0c0d13';
   }
 
   function setTheme(theme) {
     if (!['dark', 'light', 'system'].includes(theme)) return;
-
     data.settings.theme = theme;
     applyTheme();
     saveData();
@@ -503,22 +378,14 @@
 
   function setAnimations(enabled) {
     data.settings.animations = Boolean(enabled);
-
-    document.documentElement.classList.toggle(
-      'reduce-motion',
-      !enabled
-    );
-
+    document.documentElement.classList.toggle('reduce-motion', !enabled);
     saveData();
   }
 
-  /* =======================================================
-     08. NAVIGATION
-     ======================================================= */
+  /* 08. NAVIGATION */
 
   function navigate(page) {
     const target = $(`#page-${page}`);
-
     if (!target) {
       console.warn('Неизвестная страница:', page);
       return;
@@ -526,14 +393,9 @@
 
     $$('.page').forEach(section => section.classList.remove('active'));
     target.classList.add('active');
-
     currentPage = page;
 
-    $$('.nav-item').forEach(button => {
-      button.classList.toggle('active', button.dataset.page === page);
-    });
-
-    $$('.menu-link').forEach(button => {
+    $$('.nav-item, .menu-link').forEach(button => {
       button.classList.toggle('active', button.dataset.page === page);
     });
 
@@ -549,39 +411,16 @@
 
   function renderPage(page) {
     switch (page) {
-      case 'home':
-        renderSchedule();
-        renderHomeWidgets();
-        break;
-      case 'grades':
-        renderGrades();
-        break;
-      case 'subject':
-        renderSubject();
-        break;
-      case 'statistics':
-        renderStatistics();
-        break;
-      case 'profile':
-        renderProfile();
-        break;
-      case 'homework':
-        renderAllHomework();
-        break;
-      case 'calendar':
-        renderCalendar();
-        break;
-      case 'goals':
-        renderGoals();
-        break;
-      case 'settings':
-        renderSettings();
-        break;
-      case 'achievements':
-        renderAchievements();
-        break;
-      case 'backup':
-        break;
+      case 'home': renderSchedule(); renderHomeWidgets(); break;
+      case 'grades': renderGrades(); break;
+      case 'subject': renderSubject(); break;
+      case 'statistics': renderStatistics(); break;
+      case 'profile': renderProfile(); break;
+      case 'homework': renderAllHomework(); break;
+      case 'calendar': renderCalendar(); break;
+      case 'goals': renderGoals(); break;
+      case 'settings': renderSettings(); break;
+      case 'achievements': renderAchievements(); break;
     }
   }
 
@@ -597,14 +436,11 @@
     document.body.style.overflow = '';
   }
 
-  /* =======================================================
-     09. ONBOARDING AND WELCOME
-     ======================================================= */
+  /* 09. ONBOARDING */
 
   function showApplication() {
     $('#onboarding')?.classList.add('hidden');
     $('#application')?.classList.remove('hidden');
-
     applyTheme();
     renderSchedule();
     renderHomeWidgets();
@@ -629,7 +465,6 @@
   function continueWelcome() {
     data.welcomeCompleted = true;
     saveImmediately();
-
     setVisible($('#onboarding-welcome'), false);
     setVisible($('#onboarding-setup'), true);
   }
@@ -639,22 +474,17 @@
 
     $('#profile-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
       const form = new FormData(event.currentTarget);
 
       const profile = {
-        firstName: form.get('firstName'),
-        lastName: form.get('lastName'),
-        className: form.get('className'),
-        schoolYear: form.get('schoolYear'),
-        specialization: form.get('specialization')
+        firstName: String(form.get('firstName') || '').trim(),
+        lastName: String(form.get('lastName') || '').trim(),
+        className: String(form.get('className') || '').trim(),
+        schoolYear: String(form.get('schoolYear') || '').trim(),
+        specialization: String(form.get('specialization') || '').trim()
       };
 
-      if (!profile.firstName ||
-          !profile.lastName ||
-          !profile.className ||
-          !profile.schoolYear ||
-          !profile.specialization) {
+      if (Object.values(profile).some(value => !value)) {
         showToast('Заполни все поля', 'error');
         return;
       }
@@ -669,9 +499,7 @@
     });
   }
 
-  /* =======================================================
-     10. PROFILE
-     ======================================================= */
+  /* 10. PROFILE */
 
   function getProfile() {
     return data.profile;
@@ -685,7 +513,6 @@
       schoolYear: String(profile.schoolYear || '').trim(),
       specialization: String(profile.specialization || '').trim()
     };
-
     saveImmediately();
   }
 
@@ -693,31 +520,18 @@
     const profile = getProfile();
     if (!profile) return;
 
-    const fullName =
-      `${profile.firstName} ${profile.lastName}`.trim();
+    const fullName = `${profile.firstName} ${profile.lastName}`.trim();
 
     setText('#profile-full-name', fullName || 'Ученик');
     setText('#profile-class', profile.className || 'Класс не указан');
     setText('#profile-name-value', fullName || '—');
     setText('#profile-class-value', profile.className || '—');
     setText('#profile-year-value', profile.schoolYear || '—');
-    setText(
-      '#profile-specialization-value',
-      profile.specialization || '—'
-    );
+    setText('#profile-specialization-value', profile.specialization || '—');
+    setText('#profile-avatar', profile.firstName?.charAt(0).toUpperCase() || 'S');
 
-    setText(
-      '#profile-avatar',
-      profile.firstName?.charAt(0).toUpperCase() || 'S'
-    );
-
-    const themeSelect = $('#theme-select');
-    const animationsToggle = $('#animations-toggle');
-
-    if (themeSelect) themeSelect.value = data.settings.theme;
-    if (animationsToggle) {
-      animationsToggle.checked = data.settings.animations;
-    }
+    if ($('#theme-select')) $('#theme-select').value = data.settings.theme;
+    if ($('#animations-toggle')) $('#animations-toggle').checked = data.settings.animations;
 
     renderWeeklySummary();
     renderProfileSubjectPerformance();
@@ -728,58 +542,22 @@
 
     openModal('Редактировать профиль', `
       <form id="edit-profile-form" class="form">
-
-        <div class="form-row">
-          <label>Имя</label>
-          <input name="firstName" required
-            value="${escapeHTML(profile.firstName || '')}">
-        </div>
-
-        <div class="form-row">
-          <label>Фамилия</label>
-          <input name="lastName" required
-            value="${escapeHTML(profile.lastName || '')}">
-        </div>
-
-        <div class="form-row">
-          <label>Класс</label>
-          <input name="className" required
-            value="${escapeHTML(profile.className || '')}">
-        </div>
-
-        <div class="form-row">
-          <label>Учебный год</label>
-          <input name="schoolYear" required
-            value="${escapeHTML(profile.schoolYear || '')}">
-        </div>
-
+        <div class="form-row"><label>Имя</label><input name="firstName" required value="${escapeHTML(profile.firstName || '')}"></div>
+        <div class="form-row"><label>Фамилия</label><input name="lastName" required value="${escapeHTML(profile.lastName || '')}"></div>
+        <div class="form-row"><label>Класс</label><input name="className" required value="${escapeHTML(profile.className || '')}"></div>
+        <div class="form-row"><label>Учебный год</label><input name="schoolYear" required value="${escapeHTML(profile.schoolYear || '')}"></div>
         <div class="form-row">
           <label>Специализация</label>
           <select name="specialization" required>
-            ${[
-              'Физико-математическое',
-              'Гуманитарное',
-              'Естественно-научное',
-              'Социально-экономическое',
-              'Универсальное',
-              'Другое'
-            ].map(item => `
-              <option ${profile.specialization === item ? 'selected' : ''}>
-                ${item}
-              </option>
-            `).join('')}
+            ${['Физико-математическое', 'Гуманитарное', 'Естественно-научное', 'Социально-экономическое', 'Универсальное', 'Другое'].map(item => `<option ${profile.specialization === item ? 'selected' : ''}>${item}</option>`).join('')}
           </select>
         </div>
-
-        <button class="primary-button full-width" type="submit">
-          Сохранить изменения
-        </button>
+        <button class="primary-button full-width" type="submit">Сохранить изменения</button>
       </form>
     `);
 
     $('#edit-profile-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
       const form = new FormData(event.currentTarget);
 
       saveProfile({
@@ -796,14 +574,11 @@
     });
   }
 
-  /* =======================================================
-     11. WEEKLY SUMMARY
-     ======================================================= */
+  /* 11. WEEKLY SUMMARY */
 
   function getWeekGrades(offset = 0) {
     const currentStart = addDays(startOfWeek(new Date()), offset * 7);
     const nextStart = addDays(currentStart, 7);
-
     return data.grades.filter(grade => {
       const date = parseDate(grade.date);
       return date >= currentStart && date < nextStart;
@@ -813,7 +588,6 @@
   function getWeekHomework(offset = 0) {
     const currentStart = addDays(startOfWeek(new Date()), offset * 7);
     const nextStart = addDays(currentStart, 7);
-
     return data.homework.filter(item => {
       const date = parseDate(item.date);
       return date >= currentStart && date < nextStart;
@@ -825,59 +599,37 @@
     const previousGrades = getWeekGrades(-1);
     const homework = getWeekHomework(0);
 
-    const currentAverage = average(
-      grades.map(item => Number(item.value))
-    );
-
-    const previousAverage = average(
-      previousGrades.map(item => Number(item.value))
-    );
-
+    const currentAverage = average(grades.map(item => Number(item.value)));
+    const previousAverage = average(previousGrades.map(item => Number(item.value)));
     const completedHomework = homework.filter(item => item.completed).length;
 
     const subjectStats = {};
-
     grades.forEach(grade => {
-      if (!subjectStats[grade.subject]) {
-        subjectStats[grade.subject] = [];
-      }
-
+      if (!subjectStats[grade.subject]) subjectStats[grade.subject] = [];
       subjectStats[grade.subject].push(Number(grade.value));
     });
 
     const bestSubject = Object.entries(subjectStats)
-      .map(([subject, values]) => ({
-        subject,
-        average: average(values)
-      }))
+      .map(([subject, values]) => ({ subject, average: average(values) }))
       .sort((a, b) => b.average - a.average)[0];
 
     let dynamics = 'Недостаточно данных';
 
     if (currentAverage !== null && previousAverage !== null) {
       const difference = currentAverage - previousAverage;
-
-      if (difference > 0.001) {
-        dynamics = `↑ ${formatNumber(difference)} к прошлой неделе`;
-      } else if (difference < -0.001) {
-        dynamics = `↓ ${formatNumber(Math.abs(difference))} к прошлой неделе`;
-      } else {
-        dynamics = 'Без изменений';
-      }
+      dynamics = difference > 0.001
+        ? `↑ ${formatNumber(difference)} к прошлой неделе`
+        : difference < -0.001
+          ? `↓ ${formatNumber(Math.abs(difference))} к прошлой неделе`
+          : 'Без изменений';
     } else if (currentAverage !== null) {
       dynamics = 'Первая неделя наблюдений';
     }
 
-    setText(
-      '#weekly-summary-period',
-      `${formatDate(startOfWeek(new Date()))} — ${formatDate(addDays(startOfWeek(new Date()), 6))}`
-    );
+    const week = startOfWeek(new Date());
 
-    setText(
-      '#weekly-average',
-      currentAverage === null ? '—' : formatNumber(currentAverage)
-    );
-
+    setText('#weekly-summary-period', `${formatDate(week)} — ${formatDate(addDays(week, 6))}`);
+    setText('#weekly-average', currentAverage === null ? '—' : formatNumber(currentAverage));
     setText('#weekly-grades-count', String(grades.length));
     setText('#weekly-homework-count', String(completedHomework));
     setText('#weekly-homework-total', String(homework.length));
@@ -901,54 +653,36 @@
     container.innerHTML = '';
 
     if (!subjects.length) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <p>Добавь оценки, чтобы увидеть успеваемость по предметам.</p>
-        </div>
-      `;
+      container.innerHTML = '<div class="empty-state"><p>Добавь оценки, чтобы увидеть успеваемость по предметам.</p></div>';
       return;
     }
 
     subjects.forEach(item => {
       const row = document.createElement('div');
       row.className = 'profile-subject-row';
-
       row.innerHTML = `
         <div class="profile-subject-info">
           <strong>${escapeHTML(item.subject)}</strong>
           <span>${item.count} ${pluralize(item.count, 'оценка', 'оценки', 'оценок')}</span>
         </div>
-
         <div class="profile-subject-result">
           <div class="profile-subject-track">
-            <div class="profile-subject-fill"
-              style="width:${clamp(item.average / 5 * 100, 0, 100)}%">
-            </div>
+            <div class="profile-subject-fill" style="width:${clamp(item.average / 5 * 100, 0, 100)}%"></div>
           </div>
-          <strong class="${gradeClass(item.average)}">
-            ${formatNumber(item.average)}
-          </strong>
+          <strong class="${gradeClass(item.average)}">${formatNumber(item.average)}</strong>
         </div>
       `;
-
       container.appendChild(row);
     });
   }
 
-  /* =======================================================
-     12. SCHEDULE
-     ======================================================= */
+  /* 12. SCHEDULE */
 
   function getScheduleForDate(date) {
     const key = toISO(date);
-
-    if (data.scheduleOverrides[key]) {
-      return data.scheduleOverrides[key].map(normalizeLesson);
-    }
-
+    if (data.scheduleOverrides[key]) return data.scheduleOverrides[key].map(normalizeLesson);
     const dayIndex = getDayIndex(date);
     if (dayIndex >= 5) return [];
-
     return data.schedule[dayIndex] || [];
   }
 
@@ -956,15 +690,8 @@
     const firstDay = new Date(weekStart);
     const lastDay = addDays(firstDay, 6);
 
-    setText(
-      '#week-label',
-      `${formatDate(firstDay)} — ${formatDate(lastDay)}`
-    );
-
-    setText(
-      '#current-month',
-      `${MONTHS[selectedDate.getMonth()].toUpperCase()} ${selectedDate.getFullYear()}`
-    );
+    setText('#week-label', `${formatDate(firstDay)} — ${formatDate(lastDay)}`);
+    setText('#current-month', `${MONTHS[selectedDate.getMonth()].toUpperCase()} ${selectedDate.getFullYear()}`);
 
     const calendar = $('#week-calendar');
     if (!calendar) return;
@@ -974,22 +701,13 @@
     for (let index = 0; index < 7; index++) {
       const date = addDays(weekStart, index);
       const dateISO = toISO(date);
-
       const button = document.createElement('button');
       button.className = 'day-button';
 
-      if (dateISO === toISO(selectedDate)) {
-        button.classList.add('selected');
-      }
+      if (dateISO === toISO(selectedDate)) button.classList.add('selected');
+      if (dateISO === todayISO()) button.classList.add('today');
 
-      if (dateISO === todayISO()) {
-        button.classList.add('today');
-      }
-
-      button.innerHTML = `
-        <span class="day-name">${SHORT_DAYS[index]}</span>
-        <span class="day-number">${date.getDate()}</span>
-      `;
+      button.innerHTML = `<span class="day-name">${SHORT_DAYS[index]}</span><span class="day-number">${date.getDate()}</span>`;
 
       button.addEventListener('click', () => {
         selectedDate = new Date(date);
@@ -1000,18 +718,13 @@
     }
 
     setText('#selected-day-title', DAYS[getDayIndex(selectedDate)]);
-    setText(
-      '#selected-date-label',
-      formatDate(selectedDate, true).toUpperCase()
-    );
+    setText('#selected-date-label', formatDate(selectedDate, true).toUpperCase());
 
     const lessons = getScheduleForDate(selectedDate);
     const list = $('#schedule-list');
-
     if (!list) return;
 
     list.innerHTML = '';
-
     setVisible($('#schedule-empty'), lessons.length === 0);
 
     lessons.forEach((lesson, index) => {
@@ -1023,39 +736,23 @@
         : `Урок ${index + 1}`;
 
       const tutorMeta = lesson.type === 'tutor'
-        ? `
-          <span class="lesson-type-badge tutor">Репетитор</span>
-          ${lesson.tutorName
-            ? `<span>${escapeHTML(lesson.tutorName)}</span>`
-            : ''}
-        `
-        : `<span class="lesson-type-badge school">Школьный предмет</span>`;
+        ? `<span class="lesson-type-badge tutor">Репетитор</span>${lesson.tutorName ? `<span>${escapeHTML(lesson.tutorName)}</span>` : ''}`
+        : '<span class="lesson-type-badge school">Школьный предмет</span>';
 
       card.innerHTML = `
         <div class="lesson-number">${index + 1}</div>
-
         <div class="lesson-info">
           <div class="lesson-name">${escapeHTML(lesson.subject)}</div>
-
           <div class="lesson-meta">
             <span>${escapeHTML(time)}</span>
-            ${lesson.room
-              ? `<span class="lesson-room">Кабинет ${escapeHTML(lesson.room)}</span>`
-              : ''}
+            ${lesson.room ? `<span class="lesson-room">Кабинет ${escapeHTML(lesson.room)}</span>` : ''}
           </div>
-
-          <div class="lesson-meta lesson-extra-meta">
-            ${tutorMeta}
-          </div>
+          <div class="lesson-meta lesson-extra-meta">${tutorMeta}</div>
         </div>
-
         <span class="lesson-arrow">›</span>
       `;
 
-      card.addEventListener('click', () => {
-        openSubject(lesson.subject, toISO(selectedDate));
-      });
-
+      card.addEventListener('click', () => openSubject(lesson.subject, toISO(selectedDate)));
       list.appendChild(card);
     });
   }
@@ -1072,33 +769,19 @@
     renderSchedule();
   }
 
-  /* =======================================================
-     13. HOME DASHBOARD CUSTOMIZATION
-     ======================================================= */
+  /* 13. HOME DASHBOARD */
 
   function renderHomeWidgets() {
     HOME_WIDGETS.forEach(widget => {
       const element = $(widget.selector);
-      if (!element) return;
-
-      const visible = data.settings[widget.setting] !== false;
-      element.classList.toggle('hidden', !visible);
+      if (element) element.classList.toggle('hidden', data.settings[widget.setting] === false);
     });
 
-    const averageValue = average(
-      data.grades.map(grade => Number(grade.value))
-    );
+    const averageValue = average(data.grades.map(grade => Number(grade.value)));
+    setText('#home-average-value', averageValue === null ? '—' : formatNumber(averageValue));
 
-    setText(
-      '#home-average-value',
-      averageValue === null ? '—' : formatNumber(averageValue)
-    );
-
-    const activeHomework = data.homework.filter(item => !item.completed);
-    setText('#home-homework-count', String(activeHomework.length));
-
-    const activeGoals = data.goals.filter(goal => safeNumber(goal.progress) < 100);
-    setText('#home-goals-count', String(activeGoals.length));
+    setText('#home-homework-count', String(data.homework.filter(item => !item.completed).length));
+    setText('#home-goals-count', String(data.goals.filter(goal => safeNumber(goal.progress) < 100).length));
 
     const upcomingEvents = data.events
       .filter(event => event.date >= todayISO())
@@ -1109,15 +792,12 @@
 
   function updateHomeWidget(setting, enabled) {
     if (!Object.prototype.hasOwnProperty.call(data.settings, setting)) return;
-
     data.settings[setting] = Boolean(enabled);
     saveData();
     renderHomeWidgets();
   }
 
-  /* =======================================================
-     14. SCHEDULE EDITOR
-     ======================================================= */
+  /* 14. SCHEDULE EDITOR */
 
   function openScheduleEditor() {
     const dayNames = DAYS.slice(0, 5);
@@ -1131,99 +811,44 @@
           <div class="schedule-editor-toolbar">
             <div class="homework-filters">
               ${dayNames.map((day, index) => `
-                <button type="button"
-                  class="filter-button ${index === activeDay ? 'active' : ''}"
-                  data-edit-day="${index}">
-                  ${SHORT_DAYS[index]}
-                </button>
+                <button type="button" class="filter-button ${index === activeDay ? 'active' : ''}" data-edit-day="${index}">${SHORT_DAYS[index]}</button>
               `).join('')}
             </div>
           </div>
-
           <div class="schedule-editor-list">
             ${lessons.length ? lessons.map((lesson, index) => `
               <div class="schedule-editor-row" data-lesson-index="${index}">
                 <div class="lesson-number">${index + 1}</div>
-
                 <div class="schedule-editor-fields">
                   <div class="schedule-editor-toolbar">
                     <select class="schedule-lesson-type" data-index="${index}">
-                      <option value="school"
-                        ${lesson.type !== 'tutor' ? 'selected' : ''}>
-                        Школьный предмет
-                      </option>
-                      <option value="tutor"
-                        ${lesson.type === 'tutor' ? 'selected' : ''}>
-                        Репетитор
-                      </option>
+                      <option value="school" ${lesson.type !== 'tutor' ? 'selected' : ''}>Школьный предмет</option>
+                      <option value="tutor" ${lesson.type === 'tutor' ? 'selected' : ''}>Репетитор</option>
                     </select>
                   </div>
-
                   <div class="schedule-editor-subject">
-                    <input class="schedule-subject"
-                      data-index="${index}"
-                      value="${escapeHTML(lesson.subject)}"
-                      placeholder="Предмет или дисциплина"
-                      list="school-subject-options">
+                    <input class="schedule-subject" data-index="${index}" value="${escapeHTML(lesson.subject)}" placeholder="Предмет или дисциплина" list="school-subject-options">
                   </div>
-
-                  <div class="tutor-details ${lesson.type === 'tutor' ? '' : 'hidden'}"
-                    data-tutor-details="${index}">
-                    <input class="schedule-tutor-name"
-                      data-index="${index}"
-                      value="${escapeHTML(lesson.tutorName || '')}"
-                      placeholder="Имя репетитора">
-
-                    <input class="schedule-tutor-description"
-                      data-index="${index}"
-                      value="${escapeHTML(lesson.tutorDescription || '')}"
-                      placeholder="Описание занятия (необязательно)">
+                  <div class="tutor-details ${lesson.type === 'tutor' ? '' : 'hidden'}" data-tutor-details="${index}">
+                    <input class="schedule-tutor-name" data-index="${index}" value="${escapeHTML(lesson.tutorName || '')}" placeholder="Имя репетитора">
+                    <input class="schedule-tutor-description" data-index="${index}" value="${escapeHTML(lesson.tutorDescription || '')}" placeholder="Описание занятия (необязательно)">
                   </div>
-
                   <div class="lesson-meta schedule-editor-meta">
-                    <input class="schedule-room" data-index="${index}"
-                      placeholder="Кабинет"
-                      value="${escapeHTML(lesson.room || '')}">
-
-                    <input class="schedule-start" data-index="${index}"
-                      type="time" aria-label="Начало урока"
-                      value="${escapeHTML(lesson.startTime || '')}">
-
-                    <input class="schedule-end" data-index="${index}"
-                      type="time" aria-label="Конец урока"
-                      value="${escapeHTML(lesson.endTime || '')}">
+                    <input class="schedule-room" data-index="${index}" placeholder="Кабинет" value="${escapeHTML(lesson.room || '')}">
+                    <input class="schedule-start" data-index="${index}" type="time" aria-label="Начало урока" value="${escapeHTML(lesson.startTime || '')}">
+                    <input class="schedule-end" data-index="${index}" type="time" aria-label="Конец урока" value="${escapeHTML(lesson.endTime || '')}">
                   </div>
                 </div>
-
-                <button type="button"
-                  class="icon-button schedule-editor-delete remove-schedule-lesson"
-                  data-index="${index}" aria-label="Удалить занятие">
-                  ×
-                </button>
+                <button type="button" class="icon-button schedule-editor-delete remove-schedule-lesson" data-index="${index}" aria-label="Удалить занятие">×</button>
               </div>
-            `).join('') : `
-              <div class="schedule-editor-empty">
-                На этот день пока нет занятий.
-              </div>
-            `}
+            `).join('') : '<div class="schedule-editor-empty">На этот день пока нет занятий.</div>'}
           </div>
-
           <datalist id="school-subject-options">
-            ${SUBJECTS.map(subject => `
-              <option value="${escapeHTML(subject)}"></option>
-            `).join('')}
+            ${SUBJECTS.map(subject => `<option value="${escapeHTML(subject)}"></option>`).join('')}
           </datalist>
-
           <div class="schedule-editor-actions">
-            <button type="button" id="add-schedule-lesson"
-              class="secondary-button full-width schedule-editor-add">
-              + Добавить занятие
-            </button>
-
-            <button type="button" id="save-schedule"
-              class="primary-button full-width mt-10">
-              Сохранить расписание
-            </button>
+            <button type="button" id="add-schedule-lesson" class="secondary-button full-width schedule-editor-add">+ Добавить занятие</button>
+            <button type="button" id="save-schedule" class="primary-button full-width mt-10">Сохранить расписание</button>
           </div>
         </div>
       `;
@@ -1232,38 +857,28 @@
     openModal('Изменить расписание', buildEditor());
 
     function collectLessons() {
-      const result = [...(data.schedule[activeDay] || [])]
-        .map(normalizeLesson);
+      const result = [...(data.schedule[activeDay] || [])].map((lesson, index) => normalizeLesson(lesson, index));
 
       $$('.schedule-subject', $('#modal-content')).forEach(input => {
         const index = Number(input.dataset.index);
         if (!result[index]) return;
 
-        result[index].subject = input.value.trim();
-
         const getValue = selector =>
           $(`${selector}[data-index="${index}"]`, $('#modal-content'))?.value || '';
 
-        result[index].type =
-          getValue('.schedule-lesson-type') === 'tutor'
-            ? 'tutor'
-            : 'school';
-
+        result[index].subject = input.value.trim();
+        result[index].type = getValue('.schedule-lesson-type') === 'tutor' ? 'tutor' : 'school';
         result[index].tutorName = getValue('.schedule-tutor-name').trim();
-        result[index].tutorDescription =
-          getValue('.schedule-tutor-description').trim();
-
+        result[index].tutorDescription = getValue('.schedule-tutor-description').trim();
         result[index].room = getValue('.schedule-room');
         result[index].startTime = getValue('.schedule-start');
         result[index].endTime = getValue('.schedule-end');
       });
 
-      return result
-        .filter(lesson => lesson.subject)
-        .map((lesson, index) => ({
-          ...lesson,
-          lessonNumber: index + 1
-        }));
+      return result.filter(lesson => lesson.subject).map((lesson, index) => ({
+        ...lesson,
+        lessonNumber: index + 1
+      }));
     }
 
     function refreshEditor() {
@@ -1274,21 +889,15 @@
       const typeSelect = event.target.closest('.schedule-lesson-type');
       if (!typeSelect) return;
 
-      const index = Number(typeSelect.dataset.index);
-      const details = $(
-        `[data-tutor-details="${index}"]`,
-        $('#modal-content')
-      );
-
-      if (details) {
-        details.classList.toggle('hidden', typeSelect.value !== 'tutor');
-      }
+      const details = $(`[data-tutor-details="${Number(typeSelect.dataset.index)}"]`, $('#modal-content'));
+      if (details) details.classList.toggle('hidden', typeSelect.value !== 'tutor');
     });
 
     $('#modal-content').addEventListener('click', event => {
       const dayButton = event.target.closest('[data-edit-day]');
 
       if (dayButton) {
+        // Сначала сохраняем изменения текущего дня, затем переключаемся.
         data.schedule[activeDay] = collectLessons();
         activeDay = Number(dayButton.dataset.editDay);
         refreshEditor();
@@ -1297,87 +906,61 @@
 
       if (event.target.closest('#add-schedule-lesson')) {
         const lessons = collectLessons();
-
         lessons.push({
-          id: uid(),
-          subject: SUBJECTS[0],
-          type: 'school',
-          tutorName: '',
-          tutorDescription: '',
-          room: '',
-          startTime: '',
-          endTime: '',
-          lessonNumber: lessons.length + 1
+          id: uid(), subject: SUBJECTS[0], type: 'school',
+          tutorName: '', tutorDescription: '', room: '',
+          startTime: '', endTime: '', lessonNumber: lessons.length + 1
         });
-
         data.schedule[activeDay] = lessons;
         refreshEditor();
         return;
       }
 
       const removeButton = event.target.closest('.remove-schedule-lesson');
-
       if (removeButton) {
         const lessons = collectLessons();
         lessons.splice(Number(removeButton.dataset.index), 1);
-
         data.schedule[activeDay] = lessons.map((lesson, index) => ({
-          ...lesson,
-          lessonNumber: index + 1
+          ...lesson, lessonNumber: index + 1
         }));
-
         refreshEditor();
         return;
       }
 
       if (event.target.closest('#save-schedule')) {
         data.schedule[activeDay] = collectLessons();
-
         saveImmediately();
         closeModal();
         renderSchedule();
-
         showToast('Расписание сохранено');
       }
     });
   }
 
-  /* =======================================================
-     15. SUBJECTS AND GRADES
-     ======================================================= */
+  /* 15. SUBJECTS AND GRADES */
 
   function getSubjectGrades(subject) {
-    return data.grades
-      .filter(grade => grade.subject === subject)
+    return data.grades.filter(grade => grade.subject === subject)
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
   function getSubjectAverage(subject) {
-    const grades = getSubjectGrades(subject);
-    return average(grades.map(item => Number(item.value)));
+    return average(getSubjectGrades(subject).map(item => Number(item.value)));
   }
 
   function getAllSubjects() {
     const result = [...SUBJECTS];
 
-    data.schedule.forEach(day => {
-      day.forEach(lesson => {
-        if (lesson.subject && !result.includes(lesson.subject)) {
-          result.push(lesson.subject);
-        }
-      });
-    });
+    data.schedule.forEach(day => day.forEach(lesson => {
+      if (lesson.subject && !result.includes(lesson.subject)) result.push(lesson.subject);
+    }));
 
     data.grades.forEach(grade => {
-      if (grade.subject && !result.includes(grade.subject)) {
-        result.push(grade.subject);
-      }
+      if (grade.subject && !result.includes(grade.subject)) result.push(grade.subject);
     });
 
     data.homework.forEach(item => {
-      if (item.subject && !result.includes(item.subject)) {
-        result.push(item.subject);
-      }
+      if (item.subject && !result.includes(item.subject)) result.push(item.subject);
     });
 
     return result;
@@ -1385,21 +968,12 @@
 
   function renderGrades() {
     const subjects = getAllSubjects();
-    const allValues = data.grades.map(grade => Number(grade.value));
-    const overall = average(allValues);
+    const overall = average(data.grades.map(grade => Number(grade.value)));
 
-    setText(
-      '#overall-average',
-      overall === null ? '—' : formatNumber(overall)
-    );
-
+    setText('#overall-average', overall === null ? '—' : formatNumber(overall));
     setText('#subjects-count', `${subjects.length} предметов`);
 
-    renderAverageDisplay(
-      $('#overall-average'),
-      $('#overall-average-display'),
-      overall
-    );
+    renderAverageDisplay($('#overall-average'), $('#overall-average-display'), overall);
 
     const list = $('#subjects-list');
     if (!list) return;
@@ -1410,25 +984,19 @@
       const subjectAverage = getSubjectAverage(subject);
       const count = getSubjectGrades(subject).length;
       const grade = gradeFromAverage(subjectAverage);
-
       const card = document.createElement('article');
-      card.className = 'subject-card';
 
+      card.className = 'subject-card';
       card.innerHTML = `
         <div>
           <div class="subject-card-name">${escapeHTML(subject)}</div>
           <div class="subject-card-meta">
             ${count} ${pluralize(count, 'оценка', 'оценки', 'оценок')}
-            ${subjectAverage !== null
-              ? ` · Средний ${formatNumber(subjectAverage)}`
-              : ''}
+            ${subjectAverage !== null ? ` · Средний ${formatNumber(subjectAverage)}` : ''}
           </div>
         </div>
-
         <div class="subject-card-grade ${gradeClass(subjectAverage)}">
-          ${grade === null
-            ? '<span class="grade-empty-square" aria-label="Нет оценок"></span>'
-            : grade}
+          ${grade === null ? '<span class="grade-empty-square" aria-label="Нет оценок"></span>' : grade}
         </div>
       `;
 
@@ -1443,69 +1011,108 @@
     navigate('subject');
   }
 
-  /* =======================================================
-     16. AVERAGE DISPLAY: LINEAR / GAUGE
-     ======================================================= */
+  /* 16. AVERAGE DISPLAY */
 
   function renderAverageDisplay(valueElement, displayElement, value) {
     if (!displayElement) return;
 
-    const mode = data.settings.gradeDisplay || 'linear';
+    const mode = data.settings.gradeDisplay === 'gauge' ? 'gauge' : 'linear';
+    const validValue = value !== null && Number.isFinite(Number(value))
+      ? clamp(Number(value), 0, 5)
+      : null;
 
     displayElement.classList.toggle('grade-display-gauge', mode === 'gauge');
     displayElement.classList.toggle('grade-display-linear', mode === 'linear');
+    displayElement.dataset.displayMode = mode;
+    displayElement.setAttribute('aria-label',
+      validValue === null ? 'Средний балл отсутствует' : `Средний балл ${formatNumber(validValue)}`
+    );
 
     if (mode === 'linear') {
+      const percentage = validValue === null ? 0 : validValue / 5 * 100;
+
       displayElement.innerHTML = `
-        <div class="average-linear-track">
-          <div class="average-linear-fill"
-            style="width:${value === null ? 0 : clamp(value / 5 * 100, 0, 100)}%">
-          </div>
+        <div class="average-linear-track"
+          role="progressbar"
+          aria-label="Средний балл"
+          aria-valuemin="0"
+          aria-valuemax="5"
+          aria-valuenow="${validValue ?? 0}">
+          <div class="average-linear-fill" style="width:${percentage}%"></div>
         </div>
       `;
+
+      const track = $('.average-linear-track', displayElement);
+      const fill = $('.average-linear-fill', displayElement);
+
+      if (track) {
+        track.style.width = '100%';
+        track.style.overflow = 'hidden';
+        track.style.position = 'relative';
+      }
+
+      if (fill) {
+        fill.style.width = `${percentage}%`;
+        fill.style.maxWidth = '100%';
+        fill.style.transition = 'width .35s ease';
+      }
+
       return;
     }
 
-    const progress = value === null ? 0 : clamp(value / 5, 0, 1);
-    const circumference = 157.08;
+    // Длина полуокружности радиусом 45: π × 45.
+    // Ранее использовалось 157.08, из-за чего индикатор заполнялся неверно.
+    const circumference = Math.PI * 45;
+    const progress = validValue === null ? 0 : validValue / 5;
     const offset = circumference * (1 - progress);
 
     displayElement.innerHTML = `
       <div class="average-gauge">
         <svg viewBox="0 0 120 75" role="img"
-          aria-label="Средний балл ${value === null ? 'отсутствует' : formatNumber(value)}">
+          aria-label="Средний балл ${validValue === null ? 'отсутствует' : formatNumber(validValue)}">
           <path d="M 15 65 A 45 45 0 0 1 105 65"
-            fill="none" stroke="var(--border-strong)"
-            stroke-width="9" stroke-linecap="round"/>
+            fill="none"
+            stroke="var(--border-strong)"
+            stroke-width="9"
+            stroke-linecap="round"/>
           <path d="M 15 65 A 45 45 0 0 1 105 65"
-            fill="none" stroke="var(--accent)"
-            stroke-width="9" stroke-linecap="round"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="9"
+            stroke-linecap="round"
             stroke-dasharray="${circumference}"
             stroke-dashoffset="${offset}"
             class="gauge-progress"/>
         </svg>
-        <div class="gauge-value">${value === null ? '—' : formatNumber(value)}</div>
+        <div class="gauge-value">${validValue === null ? '—' : formatNumber(validValue)}</div>
       </div>
     `;
+
+    const gauge = $('.average-gauge', displayElement);
+    const svg = $('svg', displayElement);
+
+    if (gauge) {
+      gauge.style.position = 'relative';
+      gauge.style.width = '100%';
+      gauge.style.maxWidth = '180px';
+      gauge.style.margin = '0 auto';
+    }
+
+    if (svg) {
+      svg.style.display = 'block';
+      svg.style.width = '100%';
+      svg.style.height = 'auto';
+      svg.style.overflow = 'visible';
+    }
   }
 
   function refreshGradeDisplays() {
-    const overall = average(
-      data.grades.map(grade => Number(grade.value))
-    );
-
-    renderAverageDisplay(
-      $('#overall-average'),
-      $('#overall-average-display'),
-      overall
-    );
-
+    const overall = average(data.grades.map(grade => Number(grade.value)));
+    renderAverageDisplay($('#overall-average'), $('#overall-average-display'), overall);
     if (currentPage === 'grades') renderGrades();
   }
 
-  /* =======================================================
-     17. SUBJECT DETAIL
-     ======================================================= */
+  /* 17. SUBJECT DETAIL */
 
   function renderSubject() {
     if (!activeSubject) {
@@ -1519,162 +1126,98 @@
     const subjectAverage = getSubjectAverage(activeSubject);
     const roundedGrade = gradeFromAverage(subjectAverage);
 
-    setText(
-      '#subject-average',
-      subjectAverage === null ? '—' : formatNumber(subjectAverage)
-    );
-
+    setText('#subject-average', subjectAverage === null ? '—' : formatNumber(subjectAverage));
     setText('#subject-grade', roundedGrade ?? '—');
 
     const badge = $('#subject-grade');
+    if (badge) badge.className = `grade-badge ${gradeClass(subjectAverage)}`;
 
-    if (badge) {
-      badge.className = `grade-badge ${gradeClass(subjectAverage)}`;
-    }
-
-    setText(
-      '#subject-average-description',
+    setText('#subject-average-description',
       subjectAverage === null
         ? 'Нет оценок'
-        : `На основании ${grades.length} ${pluralize(
-            grades.length,
-            'оценки',
-            'оценок',
-            'оценок'
-          )}`
+        : `На основании ${grades.length} ${pluralize(grades.length, 'оценки', 'оценок', 'оценок')}`
     );
 
-    const progress = subjectAverage === null
-      ? 0
-      : clamp(subjectAverage / 5 * 100, 0, 100);
-
+    const progress = subjectAverage === null ? 0 : clamp(subjectAverage / 5 * 100, 0, 100);
     const progressElement = $('#subject-progress');
     if (progressElement) progressElement.style.width = `${progress}%`;
 
     const history = $('#grade-history');
+
     if (history) {
       history.innerHTML = '';
 
       if (!grades.length) {
-        history.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon">★</div>
-            <h3>Нет оценок</h3>
-            <p>Добавь первую оценку по предмету.</p>
-          </div>
-        `;
+        history.innerHTML = '<div class="empty-state"><div class="empty-icon">★</div><h3>Нет оценок</h3><p>Добавь первую оценку по предмету.</p></div>';
       }
 
       grades.forEach(grade => {
         const entry = document.createElement('div');
         entry.className = 'grade-entry';
-
         entry.innerHTML = `
-          <div class="grade-entry-value ${gradeClass(grade.value)}">
-            ${escapeHTML(grade.value)}
-          </div>
-
+          <div class="grade-entry-value ${gradeClass(grade.value)}">${escapeHTML(grade.value)}</div>
           <div>
-            <div class="grade-entry-title">
-              ${escapeHTML(grade.type || 'Оценка')}
-            </div>
-
+            <div class="grade-entry-title">${escapeHTML(grade.type || 'Оценка')}</div>
             <div class="grade-entry-meta">
               ${formatDate(parseDate(grade.date), true)}
               ${grade.comment ? ' · ' + escapeHTML(grade.comment) : ''}
             </div>
           </div>
-
           <div class="grade-entry-actions">
-            <button type="button" data-edit-grade="${escapeHTML(grade.id)}"
-              aria-label="Редактировать оценку">✎</button>
-            <button type="button" data-delete-grade="${escapeHTML(grade.id)}"
-              aria-label="Удалить оценку">×</button>
+            <button type="button" data-edit-grade="${escapeHTML(grade.id)}" aria-label="Редактировать оценку">✎</button>
+            <button type="button" data-delete-grade="${escapeHTML(grade.id)}" aria-label="Удалить оценку">×</button>
           </div>
         `;
-
         history.appendChild(entry);
       });
     }
 
-    const goal = safeNumber(data.subjectGoals[activeSubject], 5);
-    setText('#subject-goal-value', formatNumber(goal));
-
+    setText('#subject-goal-value', formatNumber(safeNumber(data.subjectGoals[activeSubject], 5)));
     renderSubjectHomework();
     drawSubjectChart();
   }
 
-  /* =======================================================
-     18. GRADE CRUD
-     ======================================================= */
+  /* 18. GRADE CRUD */
 
   function openGradeEditor(grade = null) {
     editingGradeId = grade?.id || null;
-
     const isEditing = Boolean(grade);
     const today = todayISO();
 
-    openModal(
-      isEditing ? 'Изменить оценку' : 'Новая оценка',
-      `
-        <form id="grade-form" class="form">
-          <div class="form-row">
-            <label>Предмет</label>
-            <select name="subject" required>
-              ${getAllSubjects().map(subject => `
-                <option ${subject === (grade?.subject || activeSubject) ? 'selected' : ''}>
-                  ${escapeHTML(subject)}
-                </option>
-              `).join('')}
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label>Оценка</label>
-            <select name="value" required>
-              ${[2, 3, 4, 5].map(value => `
-                <option value="${value}"
-                  ${Number(grade?.value || 5) === value ? 'selected' : ''}>
-                  ${value}
-                </option>
-              `).join('')}
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label>Тип работы</label>
-            <select name="type">
-              ${DEFAULT_GRADE_TYPES.map(type => `
-                <option ${grade?.type === type ? 'selected' : ''}>
-                  ${type}
-                </option>
-              `).join('')}
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label>Дата</label>
-            <input name="date" type="date"
-              value="${escapeHTML(grade?.date || activeLessonDate || today)}"
-              required>
-          </div>
-
-          <div class="form-row">
-            <label>Комментарий</label>
-            <textarea name="comment"
-              placeholder="Дополнительная информация...">${escapeHTML(grade?.comment || '')}</textarea>
-          </div>
-
-          <button class="primary-button full-width" type="submit">
-            ${isEditing ? 'Сохранить изменения' : 'Добавить оценку'}
-          </button>
-        </form>
-      `
-    );
+    openModal(isEditing ? 'Изменить оценку' : 'Новая оценка', `
+      <form id="grade-form" class="form">
+        <div class="form-row">
+          <label>Предмет</label>
+          <select name="subject" required>
+            ${getAllSubjects().map(subject => `<option ${subject === (grade?.subject || activeSubject) ? 'selected' : ''}>${escapeHTML(subject)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Оценка</label>
+          <select name="value" required>
+            ${[2, 3, 4, 5].map(value => `<option value="${value}" ${Number(grade?.value || 5) === value ? 'selected' : ''}>${value}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Тип работы</label>
+          <select name="type">
+            ${DEFAULT_GRADE_TYPES.map(type => `<option ${grade?.type === type ? 'selected' : ''}>${type}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Дата</label>
+          <input name="date" type="date" value="${escapeHTML(grade?.date || activeLessonDate || today)}" required>
+        </div>
+        <div class="form-row">
+          <label>Комментарий</label>
+          <textarea name="comment" placeholder="Дополнительная информация...">${escapeHTML(grade?.comment || '')}</textarea>
+        </div>
+        <button class="primary-button full-width" type="submit">${isEditing ? 'Сохранить изменения' : 'Добавить оценку'}</button>
+      </form>
+    `);
 
     $('#grade-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
       const form = new FormData(event.currentTarget);
 
       const gradeData = {
@@ -1686,54 +1229,41 @@
         comment: String(form.get('comment') || '').trim()
       };
 
-      if (!Number.isFinite(gradeData.value) ||
-          gradeData.value < 2 ||
-          gradeData.value > 5) {
+      if (!Number.isFinite(gradeData.value) || gradeData.value < 2 || gradeData.value > 5) {
         showToast('Некорректная оценка', 'error');
         return;
       }
 
       if (editingGradeId) {
-        const index = data.grades.findIndex(
-          item => item.id === editingGradeId
-        );
-
+        const index = data.grades.findIndex(item => item.id === editingGradeId);
         if (index !== -1) data.grades[index] = gradeData;
       } else {
         data.grades.push(gradeData);
       }
 
+      const wasEditing = Boolean(editingGradeId);
+      editingGradeId = null;
+
       saveImmediately();
       checkAchievements();
-
       activeSubject = gradeData.subject;
-
       closeModal();
       renderPage(currentPage);
-
-      showToast(
-        editingGradeId ? 'Оценка изменена' : 'Оценка добавлена'
-      );
-
-      editingGradeId = null;
+      showToast(wasEditing ? 'Оценка изменена' : 'Оценка добавлена');
     });
   }
 
   function deleteGrade(id) {
-    const grade = data.grades.find(item => item.id === id);
-    if (!grade) return;
+    if (!data.grades.some(item => item.id === id)) return;
     if (!confirm('Удалить эту оценку?')) return;
 
     data.grades = data.grades.filter(item => item.id !== id);
-
     saveImmediately();
     renderPage(currentPage);
     showToast('Оценка удалена');
   }
 
-  /* =======================================================
-     19. SUBJECT GOALS
-     ======================================================= */
+  /* 19. SUBJECT GOALS */
 
   function editSubjectGoal() {
     if (!activeSubject) return;
@@ -1744,21 +1274,15 @@
       <form id="subject-goal-form" class="form">
         <div class="form-row">
           <label>Желаемый средний балл</label>
-          <input name="goal" type="number" min="2" max="5"
-            step="0.01" value="${current.toFixed(2)}" required>
+          <input name="goal" type="number" min="2" max="5" step="0.01" value="${current.toFixed(2)}" required>
         </div>
-
-        <button class="primary-button full-width" type="submit">
-          Сохранить цель
-        </button>
+        <button class="primary-button full-width" type="submit">Сохранить цель</button>
       </form>
     `);
 
     $('#subject-goal-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
-      const form = new FormData(event.currentTarget);
-      const value = Number(form.get('goal'));
+      const value = Number(new FormData(event.currentTarget).get('goal'));
 
       if (!Number.isFinite(value) || value < 2 || value > 5) {
         showToast('Укажи значение от 2 до 5', 'error');
@@ -1766,73 +1290,49 @@
       }
 
       data.subjectGoals[activeSubject] = value;
-
       saveImmediately();
       closeModal();
       renderSubject();
-
       showToast('Цель обновлена');
     });
   }
 
-  /* =======================================================
-     20. HOMEWORK CRUD
-     ======================================================= */
+  /* 20. HOMEWORK CRUD */
 
   function getSubjectHomework(subject) {
-    return data.homework
-      .filter(item => item.subject === subject)
+    return data.homework.filter(item => item.subject === subject)
       .sort((a, b) => a.date.localeCompare(b.date));
   }
 
   function openHomeworkEditor(subject, date, homework = null) {
     editingHomeworkId = homework?.id || null;
 
-    openModal(
-      homework ? 'Изменить задание' : 'Новое домашнее задание',
-      `
-        <form id="homework-form" class="form">
-          <div class="form-row">
-            <label>Предмет</label>
-            <select name="subject" required>
-              ${getAllSubjects().map(item => `
-                <option ${item === (homework?.subject || subject) ? 'selected' : ''}>
-                  ${escapeHTML(item)}
-                </option>
-              `).join('')}
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label>Название задания</label>
-            <input name="title"
-              value="${escapeHTML(homework?.title || '')}"
-              placeholder="Например, упражнения 12–15" required>
-          </div>
-
-          <div class="form-row">
-            <label>Описание</label>
-            <textarea name="description"
-              placeholder="Подробности задания...">${escapeHTML(homework?.description || '')}</textarea>
-          </div>
-
-          <div class="form-row">
-            <label>Дата урока</label>
-            <input name="date" type="date"
-              value="${escapeHTML(homework?.date || date || todayISO())}"
-              required>
-          </div>
-
-          <button class="primary-button full-width" type="submit">
-            ${homework ? 'Сохранить изменения' : 'Добавить задание'}
-          </button>
-        </form>
-      `
-    );
+    openModal(homework ? 'Изменить задание' : 'Новое домашнее задание', `
+      <form id="homework-form" class="form">
+        <div class="form-row">
+          <label>Предмет</label>
+          <select name="subject" required>
+            ${getAllSubjects().map(item => `<option ${item === (homework?.subject || subject) ? 'selected' : ''}>${escapeHTML(item)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Название задания</label>
+          <input name="title" value="${escapeHTML(homework?.title || '')}" placeholder="Например, упражнения 12–15" required>
+        </div>
+        <div class="form-row">
+          <label>Описание</label>
+          <textarea name="description" placeholder="Подробности задания...">${escapeHTML(homework?.description || '')}</textarea>
+        </div>
+        <div class="form-row">
+          <label>Дата урока</label>
+          <input name="date" type="date" value="${escapeHTML(homework?.date || date || todayISO())}" required>
+        </div>
+        <button class="primary-button full-width" type="submit">${homework ? 'Сохранить изменения' : 'Добавить задание'}</button>
+      </form>
+    `);
 
     $('#homework-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
       const form = new FormData(event.currentTarget);
 
       const item = {
@@ -1852,26 +1352,20 @@
       }
 
       if (editingHomeworkId) {
-        const index = data.homework.findIndex(
-          entry => entry.id === editingHomeworkId
-        );
-
+        const index = data.homework.findIndex(entry => entry.id === editingHomeworkId);
         if (index !== -1) data.homework[index] = item;
       } else {
         data.homework.push(item);
       }
 
+      const wasEditing = Boolean(editingHomeworkId);
+      editingHomeworkId = null;
+
       saveImmediately();
       checkAchievements();
-
       closeModal();
       renderPage(currentPage);
-
-      showToast(
-        editingHomeworkId ? 'Задание изменено' : 'Задание добавлено'
-      );
-
-      editingHomeworkId = null;
+      showToast(wasEditing ? 'Задание изменено' : 'Задание добавлено');
     });
   }
 
@@ -1889,39 +1383,23 @@
 
   function deleteHomework(id) {
     if (!confirm('Удалить это домашнее задание?')) return;
-
     data.homework = data.homework.filter(item => item.id !== id);
-
     saveImmediately();
     renderPage(currentPage);
-
     showToast('Задание удалено');
   }
 
   function homeworkHTML(item) {
     return `
       <div class="homework-item ${item.completed ? 'completed' : ''}">
-        <input class="homework-checkbox" type="checkbox"
-          data-toggle-homework="${escapeHTML(item.id)}"
-          ${item.completed ? 'checked' : ''}
-          aria-label="Отметить задание выполненным">
-
+        <input class="homework-checkbox" type="checkbox" data-toggle-homework="${escapeHTML(item.id)}" ${item.completed ? 'checked' : ''} aria-label="Отметить задание выполненным">
         <div class="homework-item-content">
-          <div class="homework-item-title">
-            ${escapeHTML(item.title)}
-          </div>
-
-          ${item.description ? `
-            <div class="homework-item-description">
-              ${escapeHTML(item.description)}
-            </div>
-          ` : ''}
-
+          <div class="homework-item-title">${escapeHTML(item.title)}</div>
+          ${item.description ? `<div class="homework-item-description">${escapeHTML(item.description)}</div>` : ''}
           <div class="homework-item-meta">
             <span>${escapeHTML(item.subject)}</span>
             <span>${formatDate(parseDate(item.date), true)}</span>
           </div>
-
           <div class="grade-entry-actions mt-10">
             <button type="button" data-edit-homework="${escapeHTML(item.id)}">✎</button>
             <button type="button" data-delete-homework="${escapeHTML(item.id)}">×</button>
@@ -1941,11 +1419,7 @@
     const addButton = document.createElement('button');
     addButton.className = 'secondary-button full-width';
     addButton.textContent = '+ Добавить задание';
-
-    addButton.addEventListener('click', () => {
-      openHomeworkEditor(activeSubject, activeLessonDate);
-    });
-
+    addButton.addEventListener('click', () => openHomeworkEditor(activeSubject, activeLessonDate));
     list.appendChild(addButton);
 
     if (!items.length) {
@@ -1970,13 +1444,8 @@
 
     let items = [...data.homework];
 
-    if (homeworkFilter === 'active') {
-      items = items.filter(item => !item.completed);
-    }
-
-    if (homeworkFilter === 'completed') {
-      items = items.filter(item => item.completed);
-    }
+    if (homeworkFilter === 'active') items = items.filter(item => !item.completed);
+    if (homeworkFilter === 'completed') items = items.filter(item => item.completed);
 
     items.sort((a, b) => a.date.localeCompare(b.date));
     list.innerHTML = '';
@@ -1990,16 +1459,11 @@
     });
 
     $$('.filter-button[data-homework-filter]').forEach(button => {
-      button.classList.toggle(
-        'active',
-        button.dataset.homeworkFilter === homeworkFilter
-      );
+      button.classList.toggle('active', button.dataset.homeworkFilter === homeworkFilter);
     });
   }
 
-  /* =======================================================
-     21. CALENDAR AND EVENTS
-     ======================================================= */
+  /* 21. CALENDAR AND EVENTS */
 
   function renderCalendar() {
     const year = calendarDate.getFullYear();
@@ -2009,7 +1473,6 @@
 
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
-
     const offset = (firstDay.getDay() + 6) % 7;
     const totalCells = Math.ceil((offset + lastDay.getDate()) / 7) * 7;
 
@@ -2021,20 +1484,15 @@
     for (let index = 0; index < totalCells; index++) {
       const date = new Date(year, month, index - offset + 1);
       const dateISO = toISO(date);
-
       const button = document.createElement('button');
       button.className = 'calendar-day';
 
       if (date.getMonth() !== month) button.classList.add('other-month');
       if (dateISO === todayISO()) button.classList.add('today');
       if (dateISO === calendarSelectedDate) button.classList.add('selected');
-
-      if (data.events.some(event => event.date === dateISO)) {
-        button.classList.add('has-event');
-      }
+      if (data.events.some(event => event.date === dateISO)) button.classList.add('has-event');
 
       button.textContent = date.getDate();
-
       button.addEventListener('click', () => {
         calendarSelectedDate = dateISO;
         calendarDate = new Date(date);
@@ -2051,40 +1509,27 @@
     const container = $('#calendar-events');
     if (!container) return;
 
-    const events = data.events
-      .filter(event => event.date === calendarSelectedDate)
+    const events = data.events.filter(event => event.date === calendarSelectedDate)
       .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
     container.innerHTML = '';
 
     if (!events.length) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-icon">▦</div>
-          <h3>Нет событий</h3>
-          <p>На эту дату ничего не запланировано.</p>
-        </div>
-      `;
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">▦</div><h3>Нет событий</h3><p>На эту дату ничего не запланировано.</p></div>';
       return;
     }
 
     events.forEach(event => {
       const card = document.createElement('div');
       card.className = 'recommendation-card';
-
       card.innerHTML = `
         <strong>${escapeHTML(event.title)}</strong>
-        <p>
-          ${event.time ? escapeHTML(event.time) + ' · ' : ''}
-          ${escapeHTML(event.description || 'Учебное событие')}
-        </p>
-
+        <p>${event.time ? escapeHTML(event.time) + ' · ' : ''}${escapeHTML(event.description || 'Учебное событие')}</p>
         <div class="grade-entry-actions mt-10">
           <button data-edit-event="${escapeHTML(event.id)}">✎</button>
           <button data-delete-event="${escapeHTML(event.id)}">×</button>
         </div>
       `;
-
       container.appendChild(card);
     });
   }
@@ -2092,46 +1537,18 @@
   function openEventEditor(event = null) {
     editingEventId = event?.id || null;
 
-    openModal(
-      event ? 'Изменить событие' : 'Новое событие',
-      `
-        <form id="event-form" class="form">
-          <div class="form-row">
-            <label>Название</label>
-            <input name="title"
-              value="${escapeHTML(event?.title || '')}"
-              placeholder="Например, контрольная работа" required>
-          </div>
-
-          <div class="form-row">
-            <label>Дата</label>
-            <input name="date" type="date"
-              value="${escapeHTML(event?.date || calendarSelectedDate)}"
-              required>
-          </div>
-
-          <div class="form-row">
-            <label>Время</label>
-            <input name="time" type="time"
-              value="${escapeHTML(event?.time || '')}">
-          </div>
-
-          <div class="form-row">
-            <label>Описание</label>
-            <textarea name="description"
-              placeholder="Дополнительная информация...">${escapeHTML(event?.description || '')}</textarea>
-          </div>
-
-          <button class="primary-button full-width" type="submit">
-            Сохранить событие
-          </button>
-        </form>
-      `
-    );
+    openModal(event ? 'Изменить событие' : 'Новое событие', `
+      <form id="event-form" class="form">
+        <div class="form-row"><label>Название</label><input name="title" value="${escapeHTML(event?.title || '')}" placeholder="Например, контрольная работа" required></div>
+        <div class="form-row"><label>Дата</label><input name="date" type="date" value="${escapeHTML(event?.date || calendarSelectedDate)}" required></div>
+        <div class="form-row"><label>Время</label><input name="time" type="time" value="${escapeHTML(event?.time || '')}"></div>
+        <div class="form-row"><label>Описание</label><textarea name="description" placeholder="Дополнительная информация...">${escapeHTML(event?.description || '')}</textarea></div>
+        <button class="primary-button full-width" type="submit">Сохранить событие</button>
+      </form>
+    `);
 
     $('#event-form')?.addEventListener('submit', eventHandler => {
       eventHandler.preventDefault();
-
       const form = new FormData(eventHandler.currentTarget);
 
       const item = {
@@ -2145,54 +1562,43 @@
       if (!item.title || !item.date) return;
 
       if (editingEventId) {
-        const index = data.events.findIndex(
-          entry => entry.id === editingEventId
-        );
-
+        const index = data.events.findIndex(entry => entry.id === editingEventId);
         if (index !== -1) data.events[index] = item;
       } else {
         data.events.push(item);
       }
 
+      editingEventId = null;
       calendarSelectedDate = item.date;
       calendarDate = parseDate(item.date);
 
       saveImmediately();
       closeModal();
       renderCalendar();
-
       showToast('Событие сохранено');
-      editingEventId = null;
     });
   }
 
   function deleteEvent(id) {
     if (!confirm('Удалить событие?')) return;
-
     data.events = data.events.filter(item => item.id !== id);
-
     saveImmediately();
     renderCalendar();
-
     showToast('Событие удалено');
   }
 
-  /* =======================================================
-     22. GENERAL GOALS
-     ======================================================= */
+  /* 22. GENERAL GOALS */
 
   function renderGoals() {
     const list = $('#goals-list');
     if (!list) return;
 
     list.innerHTML = '';
-
     setVisible($('#goals-empty'), data.goals.length === 0);
 
     data.goals.forEach(goal => {
       const card = document.createElement('div');
       card.className = 'goal-item';
-
       const progress = clamp(safeNumber(goal.progress), 0, 100);
 
       card.innerHTML = `
@@ -2200,20 +1606,12 @@
           <div class="goal-item-title">${escapeHTML(goal.title)}</div>
           <span class="muted">${progress}%</span>
         </div>
-
-        ${goal.description
-          ? `<p class="muted mt-10">${escapeHTML(goal.description)}</p>`
-          : ''}
-
+        ${goal.description ? `<p class="muted mt-10">${escapeHTML(goal.description)}</p>` : ''}
         <div class="goal-item-progress">
-          <div class="progress-track">
-            <div class="progress-fill" style="width:${progress}%"></div>
-          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
         </div>
-
         <div class="goal-item-footer">
           <span>${goal.date ? formatDate(parseDate(goal.date), true) : 'Без срока'}</span>
-
           <div class="grade-entry-actions">
             <button data-progress-goal="${escapeHTML(goal.id)}">↗</button>
             <button data-edit-goal="${escapeHTML(goal.id)}">✎</button>
@@ -2229,44 +1627,18 @@
   function openGoalEditor(goal = null) {
     editingGoalId = goal?.id || null;
 
-    openModal(
-      goal ? 'Изменить цель' : 'Новая учебная цель',
-      `
-        <form id="goal-form" class="form">
-          <div class="form-row">
-            <label>Название цели</label>
-            <input name="title"
-              value="${escapeHTML(goal?.title || '')}"
-              placeholder="Например, улучшить алгебру" required>
-          </div>
-
-          <div class="form-row">
-            <label>Описание</label>
-            <textarea name="description">${escapeHTML(goal?.description || '')}</textarea>
-          </div>
-
-          <div class="form-row">
-            <label>Срок выполнения</label>
-            <input name="date" type="date"
-              value="${escapeHTML(goal?.date || '')}">
-          </div>
-
-          <div class="form-row">
-            <label>Прогресс (%)</label>
-            <input name="progress" type="number" min="0" max="100"
-              value="${safeNumber(goal?.progress)}">
-          </div>
-
-          <button class="primary-button full-width" type="submit">
-            Сохранить цель
-          </button>
-        </form>
-      `
-    );
+    openModal(goal ? 'Изменить цель' : 'Новая учебная цель', `
+      <form id="goal-form" class="form">
+        <div class="form-row"><label>Название цели</label><input name="title" value="${escapeHTML(goal?.title || '')}" placeholder="Например, улучшить алгебру" required></div>
+        <div class="form-row"><label>Описание</label><textarea name="description">${escapeHTML(goal?.description || '')}</textarea></div>
+        <div class="form-row"><label>Срок выполнения</label><input name="date" type="date" value="${escapeHTML(goal?.date || '')}"></div>
+        <div class="form-row"><label>Прогресс (%)</label><input name="progress" type="number" min="0" max="100" value="${safeNumber(goal?.progress)}"></div>
+        <button class="primary-button full-width" type="submit">Сохранить цель</button>
+      </form>
+    `);
 
     $('#goal-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
       const form = new FormData(event.currentTarget);
 
       const item = {
@@ -2280,21 +1652,17 @@
       if (!item.title) return;
 
       if (editingGoalId) {
-        const index = data.goals.findIndex(
-          entry => entry.id === editingGoalId
-        );
-
+        const index = data.goals.findIndex(entry => entry.id === editingGoalId);
         if (index !== -1) data.goals[index] = item;
       } else {
         data.goals.push(item);
       }
 
+      editingGoalId = null;
       saveImmediately();
       closeModal();
       renderGoals();
-
       showToast('Цель сохранена');
-      editingGoalId = null;
     });
   }
 
@@ -2306,49 +1674,32 @@
       <form id="goal-progress-form" class="form">
         <div class="form-row">
           <label>Прогресс от 0 до 100%</label>
-          <input name="progress" type="number" min="0" max="100"
-            value="${goal.progress}">
+          <input name="progress" type="number" min="0" max="100" value="${goal.progress}">
         </div>
-
-        <button class="primary-button full-width" type="submit">
-          Обновить прогресс
-        </button>
+        <button class="primary-button full-width" type="submit">Обновить прогресс</button>
       </form>
     `);
 
     $('#goal-progress-form')?.addEventListener('submit', event => {
       event.preventDefault();
-
       const form = new FormData(event.currentTarget);
-
-      goal.progress = clamp(
-        safeNumber(form.get('progress')),
-        0,
-        100
-      );
-
+      goal.progress = clamp(safeNumber(form.get('progress')), 0, 100);
       saveImmediately();
       closeModal();
       renderGoals();
-
       showToast('Прогресс обновлён');
     });
   }
 
   function deleteGoal(id) {
     if (!confirm('Удалить эту цель?')) return;
-
     data.goals = data.goals.filter(item => item.id !== id);
-
     saveImmediately();
     renderGoals();
-
     showToast('Цель удалена');
   }
 
-  /* =======================================================
-     23. ACHIEVEMENTS
-     ======================================================= */
+  /* 23. ACHIEVEMENTS */
 
   function getStudyDates(source = data) {
     const dates = new Set();
@@ -2358,9 +1709,7 @@
     });
 
     source.homework.forEach(item => {
-      if (item.completed && item.completedAt) {
-        dates.add(item.completedAt);
-      }
+      if (item.completed && item.completedAt) dates.add(item.completedAt);
     });
 
     return [...dates].sort();
@@ -2371,9 +1720,7 @@
     let streak = 0;
     let cursor = parseDate(todayISO());
 
-    if (!dates.has(todayISO())) {
-      cursor = addDays(cursor, -1);
-    }
+    if (!dates.has(todayISO())) cursor = addDays(cursor, -1);
 
     while (dates.has(toISO(cursor))) {
       streak++;
@@ -2384,21 +1731,16 @@
   }
 
   function getFiveStreak(source = data) {
-    const sorted = [...source.grades]
-      .sort((a, b) => {
-        const dateCompare = a.date.localeCompare(b.date);
-        if (dateCompare !== 0) return dateCompare;
-        return String(a.id).localeCompare(String(b.id));
-      });
+    const sorted = [...source.grades].sort((a, b) => {
+      const dateCompare = a.date.localeCompare(b.date);
+      return dateCompare !== 0 ? dateCompare : String(a.id).localeCompare(String(b.id));
+    });
 
     let streak = 0;
 
     for (let index = sorted.length - 1; index >= 0; index--) {
-      if (Number(sorted[index].value) === 5) {
-        streak++;
-      } else {
-        break;
-      }
+      if (Number(sorted[index].value) === 5) streak++;
+      else break;
     }
 
     return streak;
@@ -2408,71 +1750,72 @@
     let unlocked = false;
 
     ACHIEVEMENTS.forEach(achievement => {
-      const alreadyUnlocked = Boolean(data.achievements[achievement.id]);
-
-      if (!alreadyUnlocked && achievement.condition(data)) {
-        data.achievements[achievement.id] = {
-          unlockedAt: new Date().toISOString()
-        };
-
+      if (!data.achievements[achievement.id] && achievement.condition(data)) {
+        data.achievements[achievement.id] = { unlockedAt: new Date().toISOString() };
         unlocked = true;
-
-        showToast(
-          `${achievement.icon} Получено достижение: ${achievement.title}`
-        );
+        showToast(`${achievement.icon} Получено достижение: ${achievement.title}`);
       }
     });
 
     if (unlocked) saveImmediately();
-
-    if (currentPage === 'achievements') {
-      renderAchievements();
-    }
+    if (currentPage === 'achievements') renderAchievements();
   }
 
   function renderAchievements() {
     const container = $('#achievements-list');
     if (!container) return;
 
-    const unlockedCount = ACHIEVEMENTS.filter(
-      item => data.achievements[item.id]
-    ).length;
+    const unlockedCount = ACHIEVEMENTS.filter(item => data.achievements[item.id]).length;
+    const percentage = Math.round(unlockedCount / ACHIEVEMENTS.length * 100);
 
     setText('#achievements-count', `${unlockedCount} / ${ACHIEVEMENTS.length}`);
-    setText(
-      '#achievements-progress',
-      `${Math.round(unlockedCount / ACHIEVEMENTS.length * 100)}%`
-    );
+    setText('#achievements-progress', `${percentage}%`);
 
     const progress = $('#achievements-progress-fill');
-    if (progress) {
-      progress.style.width =
-        `${unlockedCount / ACHIEVEMENTS.length * 100}%`;
-    }
+    if (progress) progress.style.width = `${percentage}%`;
 
     container.innerHTML = '';
 
     ACHIEVEMENTS.forEach(achievement => {
       const unlocked = Boolean(data.achievements[achievement.id]);
-
       const card = document.createElement('article');
+
       card.className = `achievement-card ${unlocked ? 'unlocked' : 'locked'}`;
+
+      // Защита карточек от сжатия и наложения элементов на узких экранах.
+      card.style.display = 'flex';
+      card.style.alignItems = 'center';
+      card.style.gap = '14px';
+      card.style.minWidth = '0';
 
       card.innerHTML = `
         <div class="achievement-icon">${achievement.icon}</div>
-
         <div class="achievement-info">
           <h3>${escapeHTML(achievement.title)}</h3>
           <p>${escapeHTML(achievement.description)}</p>
-          <span class="achievement-status">
-            ${unlocked ? 'Получено' : 'Пока не получено'}
-          </span>
+          <span class="achievement-status">${unlocked ? 'Получено' : 'Пока не получено'}</span>
         </div>
-
-        <div class="achievement-check">
-          ${unlocked ? '✓' : '🔒'}
-        </div>
+        <div class="achievement-check">${unlocked ? '✓' : '🔒'}</div>
       `;
+
+      const info = $('.achievement-info', card);
+      const icon = $('.achievement-icon', card);
+      const check = $('.achievement-check', card);
+
+      if (info) {
+        info.style.flex = '1 1 auto';
+        info.style.minWidth = '0';
+        info.style.overflowWrap = 'anywhere';
+      }
+
+      if (icon) {
+        icon.style.flex = '0 0 auto';
+      }
+
+      if (check) {
+        check.style.flex = '0 0 auto';
+        check.style.marginLeft = 'auto';
+      }
 
       container.appendChild(card);
 
@@ -2490,20 +1833,13 @@
     });
   }
 
-  /* =======================================================
-     24. STATISTICS
-     ======================================================= */
+  /* 24. STATISTICS */
 
   function renderStatistics() {
     const grades = data.grades;
-    const values = grades.map(item => Number(item.value));
-    const overall = average(values);
+    const overall = average(grades.map(item => Number(item.value)));
 
-    setText(
-      '#stats-average',
-      overall === null ? '—' : formatNumber(overall)
-    );
-
+    setText('#stats-average', overall === null ? '—' : formatNumber(overall));
     setText('#stats-grades-count', String(grades.length));
 
     const subjects = getAllSubjects()
@@ -2516,10 +1852,7 @@
       .sort((a, b) => b.average - a.average);
 
     setText('#stats-best-subject', subjects[0]?.subject || '—');
-    setText(
-      '#stats-weak-subject',
-      subjects.length ? subjects[subjects.length - 1].subject : '—'
-    );
+    setText('#stats-weak-subject', subjects.length ? subjects[subjects.length - 1].subject : '—');
 
     const container = $('#statistics-subjects');
 
@@ -2529,18 +1862,13 @@
       subjects.forEach(item => {
         const card = document.createElement('div');
         card.className = 'subject-card';
-
         card.innerHTML = `
           <div>
             <div class="subject-card-name">${escapeHTML(item.subject)}</div>
             <div class="subject-card-meta">${item.count} оценок</div>
           </div>
-
-          <div class="subject-card-grade ${gradeClass(item.average)}">
-            ${formatNumber(item.average)}
-          </div>
+          <div class="subject-card-grade ${gradeClass(item.average)}">${formatNumber(item.average)}</div>
         `;
-
         container.appendChild(card);
       });
     }
@@ -2556,12 +1884,7 @@
     container.innerHTML = '';
 
     if (!subjects.length) {
-      container.innerHTML = `
-        <div class="recommendation-card">
-          <strong>Пока недостаточно данных</strong>
-          <p>Добавляй оценки, чтобы получать статистику.</p>
-        </div>
-      `;
+      container.innerHTML = '<div class="recommendation-card"><strong>Пока недостаточно данных</strong><p>Добавляй оценки, чтобы получать статистику.</p></div>';
       return;
     }
 
@@ -2584,19 +1907,12 @@
     recommendations.forEach(item => {
       const card = document.createElement('div');
       card.className = 'recommendation-card';
-
-      card.innerHTML = `
-        <strong>${escapeHTML(item.title)}</strong>
-        <p>${escapeHTML(item.text)}</p>
-      `;
-
+      card.innerHTML = `<strong>${escapeHTML(item.title)}</strong><p>${escapeHTML(item.text)}</p>`;
       container.appendChild(card);
     });
   }
 
-  /* =======================================================
-     25. CHART ENGINE
-     ======================================================= */
+  /* 25. CHART ENGINE */
 
   function drawChart(canvas, values, labels) {
     if (!canvas) return;
@@ -2604,17 +1920,12 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = Math.max(
-      280,
-      (canvas.parentElement?.clientWidth || 314) - 34
-    );
-
+    const width = Math.max(280, (canvas.parentElement?.clientWidth || 314) - 34);
     const height = 170;
     const ratio = window.devicePixelRatio || 1;
 
     canvas.width = width * ratio;
     canvas.height = height * ratio;
-
     canvas.style.width = '100%';
     canvas.style.height = `${height}px`;
 
@@ -2622,7 +1933,6 @@
     ctx.clearRect(0, 0, width, height);
 
     const styles = getComputedStyle(document.documentElement);
-
     const muted = styles.getPropertyValue('--text-muted').trim();
     const accent = styles.getPropertyValue('--accent').trim();
     const border = styles.getPropertyValue('--border-strong').trim();
@@ -2631,7 +1941,6 @@
     const right = 12;
     const top = 13;
     const bottom = 28;
-
     const chartWidth = width - left - right;
     const chartHeight = height - top - bottom;
 
@@ -2643,17 +1952,13 @@
     ctx.textAlign = 'right';
 
     for (let value = 2; value <= 5; value++) {
-      const y = top + chartHeight -
-        ((value - min) / (max - min)) * chartHeight;
-
+      const y = top + chartHeight - ((value - min) / (max - min)) * chartHeight;
       ctx.strokeStyle = border;
       ctx.lineWidth = 1;
-
       ctx.beginPath();
       ctx.moveTo(left, y);
       ctx.lineTo(width - right, y);
       ctx.stroke();
-
       ctx.fillText(String(value), left - 9, y + 3);
     }
 
@@ -2664,16 +1969,11 @@
       return;
     }
 
-    const points = values.map((value, index) => {
-      const x = values.length === 1
-        ? left + chartWidth / 2
-        : left + (index / (values.length - 1)) * chartWidth;
-
-      const y = top + chartHeight -
-        ((value - min) / (max - min)) * chartHeight;
-
-      return { x, y, value };
-    });
+    const points = values.map((value, index) => ({
+      x: values.length === 1 ? left + chartWidth / 2 : left + (index / (values.length - 1)) * chartWidth,
+      y: top + chartHeight - ((value - min) / (max - min)) * chartHeight,
+      value
+    }));
 
     const gradient = ctx.createLinearGradient(0, top, 0, height);
     gradient.addColorStop(0, 'rgba(167,139,250,0.22)');
@@ -2681,17 +1981,13 @@
 
     ctx.beginPath();
     ctx.moveTo(points[0].x, top + chartHeight);
-
     points.forEach(point => ctx.lineTo(point.x, point.y));
-
     ctx.lineTo(points[points.length - 1].x, top + chartHeight);
     ctx.closePath();
-
     ctx.fillStyle = gradient;
     ctx.fill();
 
     ctx.beginPath();
-
     points.forEach((point, index) => {
       if (index === 0) ctx.moveTo(point.x, point.y);
       else ctx.lineTo(point.x, point.y);
@@ -2727,35 +2023,26 @@
 
   function drawSubjectChart() {
     if (!activeSubject) return;
-
     const grades = getSubjectGrades(activeSubject).reverse();
     const values = grades.map(item => Number(item.value));
-
     const labels = grades.map(item => {
       const date = parseDate(item.date);
       return `${date.getDate()}.${date.getMonth() + 1}`;
     });
-
     drawChart($('#subject-chart'), values, labels);
   }
 
   function drawOverallChart() {
-    const sorted = [...data.grades]
-      .sort((a, b) => a.date.localeCompare(b.date));
-
+    const sorted = [...data.grades].sort((a, b) => a.date.localeCompare(b.date));
     const values = sorted.map(item => Number(item.value));
-
     const labels = sorted.map(item => {
       const date = parseDate(item.date);
       return `${date.getDate()}.${date.getMonth() + 1}`;
     });
-
     drawChart($('#overall-chart'), values, labels);
   }
 
-  /* =======================================================
-     26. SETTINGS
-     ======================================================= */
+  /* 26. SETTINGS */
 
   function renderSettings() {
     const theme = $('#settings-theme');
@@ -2767,13 +2054,8 @@
     const gradeDisplay = $('#grade-display-linear');
     const gradeGauge = $('#grade-display-gauge');
 
-    if (gradeDisplay) {
-      gradeDisplay.checked = data.settings.gradeDisplay === 'linear';
-    }
-
-    if (gradeGauge) {
-      gradeGauge.checked = data.settings.gradeDisplay === 'gauge';
-    }
+    if (gradeDisplay) gradeDisplay.checked = data.settings.gradeDisplay === 'linear';
+    if (gradeGauge) gradeGauge.checked = data.settings.gradeDisplay === 'gauge';
 
     const widgetControls = {
       '#home-widget-schedule': 'homeSchedule',
@@ -2804,7 +2086,7 @@
     if (!['linear', 'gauge'].includes(mode)) return;
 
     data.settings.gradeDisplay = mode;
-    saveData();
+    saveImmediately();
 
     refreshGradeDisplays();
     renderSettings();
@@ -2815,25 +2097,21 @@
     if (!status) return;
 
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      status.textContent =
-        'Push API недоступен в этом браузере или режиме просмотра.';
+      status.textContent = 'Push API недоступен в этом браузере или режиме просмотра.';
       return;
     }
 
     if (Notification.permission === 'denied') {
-      status.textContent =
-        'Уведомления заблокированы в настройках браузера.';
+      status.textContent = 'Уведомления заблокированы в настройках браузера.';
       return;
     }
 
     if (Notification.permission === 'granted') {
-      status.textContent =
-        'Разрешение браузера получено. Для отправки уведомлений нужен сервер.';
+      status.textContent = 'Разрешение браузера получено. Для отправки уведомлений нужен сервер.';
       return;
     }
 
-    status.textContent =
-      'Разрешение ещё не запрошено. Для отправки уведомлений нужен сервер.';
+    status.textContent = 'Разрешение ещё не запрошено. Для отправки уведомлений нужен сервер.';
   }
 
   async function requestPushPermission() {
@@ -2864,15 +2142,11 @@
     saveData();
 
     if (enabled) {
-      showToast(
-        'Настройка сохранена. Для реальных push нужен сервер отправки.'
-      );
+      showToast('Настройка сохранена. Для реальных push нужен сервер отправки.');
     }
   }
 
-  /* =======================================================
-     27. MODAL ENGINE
-     ======================================================= */
+  /* 27. MODAL ENGINE */
 
   function openModal(title, content) {
     const titleElement = $('#modal-title');
@@ -2886,119 +2160,75 @@
 
     titleElement.textContent = title;
     contentElement.innerHTML = content;
-
     overlay.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
   }
 
   function closeModal() {
     $('#modal-overlay')?.classList.add('hidden');
-
     const content = $('#modal-content');
     if (content) content.innerHTML = '';
-
     document.body.style.overflow = '';
   }
 
-  /* =======================================================
-     28. WHAT'S NEW
-     ======================================================= */
+  /* 28. WHAT'S NEW */
 
   function openWhatsNew() {
     openModal('Что нового в School OS 2.5?', `
       <div class="whats-new-content">
-
         <div class="whats-new-item">
           <span class="lesson-type-badge school">Оценки</span>
           <h3>Новая визуализация среднего балла</h3>
-          <p>
-            Переключайся между линейной шкалой и полукруглой
-            визуализацией в стиле игровых рейтингов.
-          </p>
+          <p>Переключайся между линейной шкалой и полукруглой визуализацией в стиле игровых рейтингов.</p>
         </div>
-
         <div class="whats-new-item">
           <span class="lesson-type-badge school">Профиль</span>
           <h3>Итоги недели</h3>
-          <p>
-            Средний балл, новые оценки, лучший предмет,
-            динамика и выполненные домашние задания.
-          </p>
+          <p>Средний балл, новые оценки, лучший предмет, динамика и выполненные домашние задания.</p>
         </div>
-
         <div class="whats-new-item">
           <span class="lesson-type-badge school">Профиль</span>
           <h3>Успеваемость по предметам</h3>
-          <p>
-            Сравнивай результаты и отслеживай средний балл
-            по каждому предмету.
-          </p>
+          <p>Сравнивай результаты и отслеживай средний балл по каждому предмету.</p>
         </div>
-
         <div class="whats-new-item">
           <span class="lesson-type-badge tutor">Ачивки · Бета</span>
           <h3>Система достижений</h3>
-          <p>
-            Пять достижений за учебную активность,
-            оценки и выполнение домашних заданий.
-          </p>
+          <p>Пять достижений за учебную активность, оценки и выполнение домашних заданий.</p>
         </div>
-
         <div class="whats-new-item">
           <span class="lesson-type-badge school">Главная</span>
           <h3>Персональная настройка</h3>
-          <p>
-            Скрывай ненужные блоки главной страницы
-            и возвращай их в настройках.
-          </p>
+          <p>Скрывай ненужные блоки главной страницы и возвращай их в настройках.</p>
         </div>
-
         <div class="whats-new-item">
           <span class="lesson-type-badge school">Будущее</span>
           <h3>А это только начало…</h3>
-          <p>
-            School OS 3.0. Ещё масштабнее. Ещё больше возможностей.
-            Следующее большое обновление впереди.
-          </p>
+          <p>School OS 3.0. Ещё масштабнее. Ещё больше возможностей. Следующее большое обновление впереди.</p>
         </div>
-
-        <button type="button"
-          class="primary-button full-width"
-          id="whats-new-close">
-          Понятно
-        </button>
+        <button type="button" class="primary-button full-width" id="whats-new-close">Понятно</button>
       </div>
     `);
 
     $('#whats-new-close')?.addEventListener('click', closeModal);
   }
 
-  /* =======================================================
-     29. BACKUP AND RESTORE
-     ======================================================= */
+  /* 29. BACKUP AND RESTORE */
 
   function exportData() {
     saveImmediately();
 
-    const content = JSON.stringify(data, null, 2);
-
-    const blob = new Blob(
-      [content],
-      { type: 'application/json' }
-    );
-
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
 
     link.href = url;
     link.download = `school-os-backup-${todayISO()}.json`;
-
     document.body.appendChild(link);
     link.click();
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-
     showToast('Резервная копия создана');
   }
 
@@ -3009,24 +2239,15 @@
       const text = await file.text();
       const parsed = JSON.parse(text);
 
-      if (!parsed || typeof parsed !== 'object') {
-        throw new Error('Некорректный файл');
-      }
+      if (!parsed || typeof parsed !== 'object') throw new Error('Некорректный файл');
 
-      if (!Array.isArray(parsed.grades) ||
-          !Array.isArray(parsed.schedule) ||
-          !Array.isArray(parsed.homework)) {
+      if (!Array.isArray(parsed.grades) || !Array.isArray(parsed.schedule) || !Array.isArray(parsed.homework)) {
         throw new Error('Файл не является резервной копией School OS');
       }
 
-      if (!confirm(
-        'Восстановить данные из файла? Текущие данные будут заменены.'
-      )) {
-        return;
-      }
+      if (!confirm('Восстановить данные из файла? Текущие данные будут заменены.')) return;
 
       data = normalizeData(parsed);
-
       saveImmediately();
       applyTheme();
       checkAchievements();
@@ -3045,188 +2266,123 @@
     }
   }
 
-  /* =======================================================
-     30. EVENT DELEGATION
-     ======================================================= */
+  /* 30. EVENT DELEGATION */
 
   function bindGlobalEvents() {
     document.addEventListener('click', event => {
       const navigationButton = event.target.closest('[data-page]');
-
       if (navigationButton) {
         navigate(navigationButton.dataset.page);
         return;
       }
 
       const editGrade = event.target.closest('[data-edit-grade]');
-
       if (editGrade) {
-        const grade = data.grades.find(
-          item => item.id === editGrade.dataset.editGrade
-        );
-
+        const grade = data.grades.find(item => item.id === editGrade.dataset.editGrade);
         if (grade) openGradeEditor(grade);
         return;
       }
 
       const deleteGradeButton = event.target.closest('[data-delete-grade]');
-
       if (deleteGradeButton) {
         deleteGrade(deleteGradeButton.dataset.deleteGrade);
         return;
       }
 
-      const toggleHomeworkButton =
-        event.target.closest('[data-toggle-homework]');
-
+      const toggleHomeworkButton = event.target.closest('[data-toggle-homework]');
       if (toggleHomeworkButton) {
         toggleHomework(toggleHomeworkButton.dataset.toggleHomework);
         return;
       }
 
       const editHomework = event.target.closest('[data-edit-homework]');
-
       if (editHomework) {
-        const homework = data.homework.find(
-          item => item.id === editHomework.dataset.editHomework
-        );
-
-        if (homework) {
-          openHomeworkEditor(homework.subject, homework.date, homework);
-        }
+        const homework = data.homework.find(item => item.id === editHomework.dataset.editHomework);
+        if (homework) openHomeworkEditor(homework.subject, homework.date, homework);
         return;
       }
 
-      const deleteHomeworkButton =
-        event.target.closest('[data-delete-homework]');
-
+      const deleteHomeworkButton = event.target.closest('[data-delete-homework]');
       if (deleteHomeworkButton) {
         deleteHomework(deleteHomeworkButton.dataset.deleteHomework);
         return;
       }
 
       const editEvent = event.target.closest('[data-edit-event]');
-
       if (editEvent) {
-        const item = data.events.find(
-          eventItem => eventItem.id === editEvent.dataset.editEvent
-        );
-
+        const item = data.events.find(eventItem => eventItem.id === editEvent.dataset.editEvent);
         if (item) openEventEditor(item);
         return;
       }
 
-      const deleteEventButton =
-        event.target.closest('[data-delete-event]');
-
+      const deleteEventButton = event.target.closest('[data-delete-event]');
       if (deleteEventButton) {
         deleteEvent(deleteEventButton.dataset.deleteEvent);
         return;
       }
 
       const editGoal = event.target.closest('[data-edit-goal]');
-
       if (editGoal) {
-        const item = data.goals.find(
-          goal => goal.id === editGoal.dataset.editGoal
-        );
-
+        const item = data.goals.find(goal => goal.id === editGoal.dataset.editGoal);
         if (item) openGoalEditor(item);
         return;
       }
 
-      const deleteGoalButton =
-        event.target.closest('[data-delete-goal]');
-
+      const deleteGoalButton = event.target.closest('[data-delete-goal]');
       if (deleteGoalButton) {
         deleteGoal(deleteGoalButton.dataset.deleteGoal);
         return;
       }
 
       const progressGoal = event.target.closest('[data-progress-goal]');
-
-      if (progressGoal) {
-        editGoalProgress(progressGoal.dataset.progressGoal);
-      }
+      if (progressGoal) editGoalProgress(progressGoal.dataset.progressGoal);
     });
 
     $('#menu-button')?.addEventListener('click', openMenu);
     $('#close-menu')?.addEventListener('click', closeMenu);
     $('#menu-overlay')?.addEventListener('click', closeMenu);
 
-    $('#header-profile-button')?.addEventListener('click', () => {
-      navigate('profile');
-    });
+    $('#header-profile-button')?.addEventListener('click', () => navigate('profile'));
 
     $('#previous-week')?.addEventListener('click', () => moveWeek(-1));
     $('#next-week')?.addEventListener('click', () => moveWeek(1));
     $('#today-button')?.addEventListener('click', selectToday);
 
-    $('#add-grade-button')?.addEventListener('click', () => {
-      openGradeEditor();
-    });
-
+    $('#add-grade-button')?.addEventListener('click', () => openGradeEditor());
     $('#edit-subject-goal')?.addEventListener('click', editSubjectGoal);
-
-    $('#add-event-button')?.addEventListener('click', () => {
-      openEventEditor();
-    });
-
-    $('#add-goal-button')?.addEventListener('click', () => {
-      openGoalEditor();
-    });
+    $('#add-event-button')?.addEventListener('click', () => openEventEditor());
+    $('#add-goal-button')?.addEventListener('click', () => openGoalEditor());
 
     $('#calendar-prev')?.addEventListener('click', () => {
-      calendarDate = new Date(
-        calendarDate.getFullYear(),
-        calendarDate.getMonth() - 1,
-        1
-      );
-
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
       renderCalendar();
     });
 
     $('#calendar-next')?.addEventListener('click', () => {
-      calendarDate = new Date(
-        calendarDate.getFullYear(),
-        calendarDate.getMonth() + 1,
-        1
-      );
-
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
       renderCalendar();
     });
 
-    $('#edit-profile-button')?.addEventListener(
-      'click',
-      openProfileEditor
-    );
+    $('#edit-profile-button')?.addEventListener('click', openProfileEditor);
 
     $('#theme-select')?.addEventListener('change', event => {
       setTheme(event.target.value);
-      if ($('#settings-theme')) {
-        $('#settings-theme').value = event.target.value;
-      }
+      if ($('#settings-theme')) $('#settings-theme').value = event.target.value;
     });
 
     $('#settings-theme')?.addEventListener('change', event => {
       setTheme(event.target.value);
-      if ($('#theme-select')) {
-        $('#theme-select').value = event.target.value;
-      }
+      if ($('#theme-select')) $('#theme-select').value = event.target.value;
     });
 
     $('#animations-toggle')?.addEventListener('change', event => {
       setAnimations(event.target.checked);
-      if ($('#settings-animations')) {
-        $('#settings-animations').checked = event.target.checked;
-      }
+      if ($('#settings-animations')) $('#settings-animations').checked = event.target.checked;
     });
 
     $('#settings-animations')?.addEventListener('change', event => {
       setAnimations(event.target.checked);
-      if ($('#animations-toggle')) {
-        $('#animations-toggle').checked = event.target.checked;
-      }
+      if ($('#animations-toggle')) $('#animations-toggle').checked = event.target.checked;
     });
 
     $('#export-data-button')?.addEventListener('click', exportData);
@@ -3236,16 +2392,8 @@
       event.target.value = '';
     });
 
-    $('#edit-schedule-button')?.addEventListener(
-      'click',
-      openScheduleEditor
-    );
-
-    $('#edit-schedule-menu-button')?.addEventListener(
-      'click',
-      openScheduleEditor
-    );
-
+    $('#edit-schedule-button')?.addEventListener('click', openScheduleEditor);
+    $('#edit-schedule-menu-button')?.addEventListener('click', openScheduleEditor);
     $('#whats-new-button')?.addEventListener('click', openWhatsNew);
     $('#modal-close')?.addEventListener('click', closeModal);
 
@@ -3253,14 +2401,14 @@
       if (event.target === $('#modal-overlay')) closeModal();
     });
 
-    $$('.filter-button[data-homework-filter]').forEach(button => {
-      button.addEventListener('click', () => {
-        homeworkFilter = button.dataset.homeworkFilter;
-        renderAllHomework();
-      });
-    });
+    // Делегирование вместо разовой привязки: фильтры работают и после перерисовки.
+    document.addEventListener('click', event => {
+      const filterButton = event.target.closest('.filter-button[data-homework-filter]');
+      if (!filterButton) return;
 
-    /* Grade display controls */
+      homeworkFilter = filterButton.dataset.homeworkFilter;
+      renderAllHomework();
+    });
 
     $('#grade-display-linear')?.addEventListener('change', event => {
       if (event.target.checked) setGradeDisplay('linear');
@@ -3269,8 +2417,6 @@
     $('#grade-display-gauge')?.addEventListener('change', event => {
       if (event.target.checked) setGradeDisplay('gauge');
     });
-
-    /* Home dashboard widgets */
 
     const widgetControls = {
       '#home-widget-schedule': 'homeSchedule',
@@ -3287,11 +2433,7 @@
       });
     });
 
-    /* Push preferences */
-
-    $('#weekly-push-toggle')?.addEventListener('change', event => {
-      setWeeklyPush(event.target.checked);
-    });
+    $('#weekly-push-toggle')?.addEventListener('change', event => setWeeklyPush(event.target.checked));
 
     $('#weekly-push-day')?.addEventListener('change', event => {
       data.settings.weeklyPushDay = event.target.value;
@@ -3303,10 +2445,7 @@
       saveData();
     });
 
-    $('#enable-push-button')?.addEventListener(
-      'click',
-      requestPushPermission
-    );
+    $('#enable-push-button')?.addEventListener('click', requestPushPermission);
 
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
@@ -3320,20 +2459,16 @@
       if (currentPage === 'statistics') drawOverallChart();
     }, 150));
 
-    const colorScheme = window.matchMedia(
-      '(prefers-color-scheme: light)'
-    );
-
+    const colorScheme = window.matchMedia('(prefers-color-scheme: light)');
     colorScheme.addEventListener?.('change', () => {
       if (data.settings.theme === 'system') applyTheme();
     });
 
     window.addEventListener('beforeunload', saveImmediately);
+    window.addEventListener('pagehide', saveImmediately);
   }
 
-  /* =======================================================
-     31. DATA VALIDATION
-     ======================================================= */
+  /* 31. DATA VALIDATION */
 
   function validateStoredData() {
     data.grades = data.grades.filter(item =>
@@ -3351,9 +2486,7 @@
     }));
 
     data.homework = data.homework.filter(item =>
-      item &&
-      typeof item.title === 'string' &&
-      item.date
+      item && typeof item.title === 'string' && item.date
     ).map(item => ({
       ...item,
       id: item.id || uid(),
@@ -3363,17 +2496,11 @@
     }));
 
     data.events = data.events.filter(item =>
-      item &&
-      typeof item.title === 'string' &&
-      item.date
-    ).map(item => ({
-      ...item,
-      id: item.id || uid()
-    }));
+      item && typeof item.title === 'string' && item.date
+    ).map(item => ({ ...item, id: item.id || uid() }));
 
     data.goals = data.goals.filter(item =>
-      item &&
-      typeof item.title === 'string'
+      item && typeof item.title === 'string'
     ).map(item => ({
       ...item,
       id: item.id || uid(),
@@ -3382,14 +2509,10 @@
 
     data.schedule = Array.from({ length: 5 }, (_, dayIndex) => {
       const day = data.schedule[dayIndex];
-
       if (!Array.isArray(day)) return [];
 
       return day
-        .filter(item =>
-          item &&
-          (typeof item.subject === 'string' || typeof item === 'string')
-        )
+        .filter(item => item && (typeof item.subject === 'string' || typeof item === 'string'))
         .map((item, index) => normalizeLesson(item, index));
     });
 
@@ -3402,26 +2525,16 @@
       ])
     );
 
-    data.subjectGoals =
-      data.subjectGoals && typeof data.subjectGoals === 'object'
-        ? data.subjectGoals
-        : {};
-
-    data.achievements =
-      data.achievements && typeof data.achievements === 'object'
-        ? data.achievements
-        : {};
+    data.subjectGoals = data.subjectGoals && typeof data.subjectGoals === 'object' ? data.subjectGoals : {};
+    data.achievements = data.achievements && typeof data.achievements === 'object' ? data.achievements : {};
 
     saveData();
   }
 
-  /* =======================================================
-     32. APPLICATION INITIALIZATION
-     ======================================================= */
+  /* 32. INITIALIZATION */
 
   function initialize() {
     validateStoredData();
-
     applyTheme();
     setAnimations(data.settings.animations);
 
@@ -3437,12 +2550,10 @@
       showOnboarding();
     }
 
-    console.info('School OS 2.5 initialized successfully');
+    console.info('School OS 2.5.1 initialized successfully');
   }
 
-  /* =======================================================
-     33. START
-     ======================================================= */
+  /* 33. START */
 
   initialize();
 
